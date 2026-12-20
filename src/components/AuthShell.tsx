@@ -18,10 +18,19 @@ type AuthShellProps = {
   highlights?: readonly string[];
   /** Muestra las 4 materias con su color e icono (Landing). */
   showSubjects?: boolean;
+  /** Vista reducida: solo marca y textos, sin materias ni beneficios. */
+  compact?: boolean;
 };
 
 /** Estructura visual compartida por Landing y Login: presentación plana + formulario. */
-export function AuthShell({ title, subtitle, children, highlights, showSubjects }: AuthShellProps) {
+export function AuthShell({
+  title,
+  subtitle,
+  children,
+  highlights,
+  showSubjects,
+  compact = false,
+}: AuthShellProps) {
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <div className="mx-auto grid min-h-dvh w-full max-w-6xl lg:grid-cols-[1.05fr_0.95fr]">
@@ -55,7 +64,7 @@ export function AuthShell({ title, subtitle, children, highlights, showSubjects 
               {subtitle}
             </p>
 
-            {showSubjects && (
+            {showSubjects && !compact && (
               <>
                 <ul className="mt-7 grid max-w-md grid-cols-2 gap-x-6 gap-y-2.5">
                   {SUBJECT_CATALOG.map((subject) => {
@@ -90,7 +99,7 @@ export function AuthShell({ title, subtitle, children, highlights, showSubjects 
               </>
             )}
 
-            {highlights && highlights.length > 0 && (
+            {highlights && highlights.length > 0 && !compact && (
               <ul className="mt-7 hidden space-y-2.5 md:block">
                 {highlights.map((item) => (
                   <li key={item} className="flex items-start gap-2.5 text-sm text-muted-foreground">

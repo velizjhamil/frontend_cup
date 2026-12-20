@@ -54,7 +54,7 @@ export default function Landing() {
           Como invitado tus intentos se guardan solo en este dispositivo.{' '}
           <Link
             to="/login"
-            className="font-medium text-primary underline-offset-2 hover:underline"
+            className="font-medium text-accent underline-offset-2 hover:underline"
           >
             Crear una cuenta
           </Link>

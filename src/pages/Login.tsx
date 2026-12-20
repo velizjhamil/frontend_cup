@@ -1,19 +1,18 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { Alert } from '../components/Alert';
 import { AuthShell } from '../components/AuthShell';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { signIn, signUp } from '../lib/auth-client';
-import { cn } from '../lib/cn';
 import { useGuestStore } from '../store/useGuestStore';
 
 type Mode = 'login' | 'register';
+type View = 'auth' | 'recover';
 
-// Borde navy en foco + ring suave: el ring solo (#AAC0E1 sobre blanco) queda
-// por debajo del 3:1 de contraste no textual.
 const INPUT_CLASSES =
-  'mt-1.5 block h-11 w-full rounded-lg border border-border bg-background px-3.5 text-base text-foreground placeholder:text-muted-foreground/70 outline-none transition-colors duration-150 focus:border-signal focus:ring-2 focus:ring-ring/30 sm:text-sm';
+  'mt-1.5 block h-11 w-full rounded-lg border border-border bg-muted px-3.5 text-base text-foreground placeholder:text-muted-foreground/70 outline-none transition-colors duration-150 focus:border-signal focus:ring-2 focus:ring-ring/30 sm:text-sm';
 
 const HIGHLIGHTS = [
   'Simulacros cronometrados como el examen oficial',
@@ -29,7 +28,7 @@ function formatAuthError(
     return err.message;
   }
   if (err.status !== undefined) {
-    return `${fallback} (HTTP ${err.status}${err.statusText ? `: ${err.statusText}` : ''})`;
+    return fallback + ' (HTTP ' + err.status + (err.statusText ? ': ' + err.statusText : '') + ')';
   }
   return fallback;
 }
@@ -58,25 +57,43 @@ function GoogleIcon() {
 }
 
 /**
- * Pantalla 2 de docs/PRODUCT.md: login y registro en una sola vista.
- * Email + contraseña con Better Auth; Google solo si el backend tiene credenciales.
+ * Pantalla 2 de docs/PRODUCT.md: login, registro y recuperación de contraseña.
+ * Email + contraseña con Better Auth. El botón de Google y la vista de
+ * recuperación son solo UI: todavía no llaman a la API.
  */
 export default function Login() {
   const navigate = useNavigate();
   const leaveGuest = useGuestStore((state) => state.leaveGuest);
 
   const [mode, setMode] = useState<Mode>('login');
+  const [view, setView] = useState<View>('auth');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [recoveryEmail, setRecoveryEmail] = useState('');
+  const [isRecoverySent, setIsRecoverySent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showGoogleNotice, setShowGoogleNotice] = useState(false);
 
-  const googleEnabled = import.meta.env.VITE_GOOGLE_AUTH_ENABLED === 'true';
+  // El botón de Google es solo UI: muestra un aviso que se oculta solo.
+  useEffect(() => {
+    if (!showGoogleNotice) return;
+    const timeoutId = window.setTimeout(() => setShowGoogleNotice(false), 4000);
+    return () => window.clearTimeout(timeoutId);
+  }, [showGoogleNotice]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
+
+    // Validación en el frontend: no se llama al registro si no coinciden.
+    if (mode === 'register' && password !== confirmPassword) {
+      setError('Las contraseñas no coinciden.');
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -100,144 +117,247 @@ export default function Login() {
     }
   };
 
-  const handleGoogle = async () => {
-    setError(null);
+  const handleGoogle = () => {
+    setShowGoogleNotice(true);
+  };
 
-    try {
-      const result = await signIn.social({ provider: 'google', callbackURL: '/dashboard' });
-
-      if (result.error) {
-        console.error('[auth] Falló Google signIn:', result.error);
-        setError(formatAuthError(result.error, 'No se pudo iniciar sesión con Google.'));
-      }
-    } catch (err) {
-      console.error('[auth] Error de red en Google signIn:', err);
-      setError('No se pudo contactar al servidor. Revisá tu conexión.');
-    }
+  const handleRecoverySubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setIsRecoverySent(true);
   };
 
   const switchMode = () => {
     setMode(mode === 'login' ? 'register' : 'login');
+    setConfirmPassword('');
     setError(null);
   };
+
+  const openRecovery = () => {
+    setView('recover');
+    setIsRecoverySent(false);
+    setError(null);
+  };
+
+  const closeRecovery = () => {
+    setView('auth');
+    setIsRecoverySent(false);
+    setError(null);
+  };
+
+  const isRecovering = view === 'recover';
 
   return (
     <AuthShell
       title="Simulacro CUP"
-      subtitle="Prepará tu examen de admisión con preguntas reales y seguí tu progreso."
-      highlights={HIGHLIGHTS}
+      subtitle={
+        isRecovering
+          ? 'Te ayudamos a recuperar el acceso a tu cuenta.'
+          : 'Prepará tu examen de admisión con preguntas reales y seguí tu progreso.'
+      }
+      highlights={isRecovering ? undefined : HIGHLIGHTS}
+      compact={isRecovering}
     >
-      <Card className="p-6 sm:p-8">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          {mode === 'login' ? 'Entrar' : 'Crear cuenta'}
-        </h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">
-          {mode === 'login'
-            ? 'Ingresá con tu cuenta para guardar tu progreso.'
-            : 'Creá tu cuenta en menos de un minuto.'}
-        </p>
+      <Card className="p-6 sm:p-7">
+        {isRecovering ? (
+          <div>
+            <h1 className="text-xl font-semibold tracking-tight text-foreground">
+              Recuperar contraseña
+            </h1>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+              Ingresá tu correo y te enviaremos un enlace para restablecer tu contraseña.
+            </p>
 
-        {googleEnabled && (
-          <div className="mt-6">
-            <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              onClick={() => void handleGoogle()}
-            >
-              <GoogleIcon />
-              Continuar con Google
-            </Button>
-            <div className="my-5 flex items-center gap-3" role="separator" aria-label="o">
-              <span className="h-px flex-1 bg-border" />
-              <span className="text-xs font-medium text-muted-foreground">o</span>
-              <span className="h-px flex-1 bg-border" />
-            </div>
+            {isRecoverySent ? (
+              <div className="mt-6 space-y-4">
+                <Alert tone="info" role="status">
+                  Si el correo existe, vas a recibir un enlace en tu bandeja de entrada o spam.
+                </Alert>
+                <button
+                  type="button"
+                  onClick={closeRecovery}
+                  className="inline-flex items-center gap-1.5 rounded-md py-1 text-sm font-medium text-accent transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  Volver a iniciar sesión
+                </button>
+              </div>
+            ) : (
+              <form className="mt-6 space-y-4" onSubmit={handleRecoverySubmit}>
+                <label className="block">
+                  <span className="text-sm font-medium text-foreground">Email</span>
+                  <input
+                    type="email"
+                    value={recoveryEmail}
+                    onChange={(event) => setRecoveryEmail(event.target.value)}
+                    required
+                    autoComplete="email"
+                    placeholder="tu@gmail.com"
+                    className={INPUT_CLASSES}
+                  />
+                </label>
+
+                <Button type="submit" size="lg">
+                  Enviar enlace de recuperación
+                </Button>
+
+                <button
+                  type="button"
+                  onClick={closeRecovery}
+                  className="inline-flex items-center gap-1.5 rounded-md py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  Volver a iniciar sesión
+                </button>
+              </form>
+            )}
           </div>
+        ) : (
+          <>
+            <h1 className="text-xl font-semibold tracking-tight text-foreground">
+              {mode === 'login' ? 'Entrar' : 'Crear cuenta'}
+            </h1>
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              {mode === 'login'
+                ? 'Ingresá con tu cuenta para guardar tu progreso.'
+                : 'Creá tu cuenta en menos de un minuto.'}
+            </p>
+
+            <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+              {mode === 'register' && (
+                <label className="block">
+                  <span className="text-sm font-medium text-foreground">Nombre</span>
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                    required
+                    autoComplete="name"
+                    placeholder="Tu nombre"
+                    className={INPUT_CLASSES}
+                  />
+                </label>
+              )}
+
+              <label className="block">
+                <span className="text-sm font-medium text-foreground">Email</span>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  required
+                  autoComplete="email"
+                  placeholder="tu@gmail.com"
+                  className={INPUT_CLASSES}
+                />
+              </label>
+
+              <label className="block">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-sm font-medium text-foreground">Contraseña</span>
+                  {mode === 'login' && (
+                    <button
+                      type="button"
+                      onClick={openRecovery}
+                      className="rounded-md text-xs font-medium text-accent underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      ¿Olvidaste tu contraseña?
+                    </button>
+                  )}
+                </div>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  required
+                  minLength={8}
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                  placeholder={mode === 'login' ? 'Tu contraseña' : 'Elegí una contraseña'}
+                  className={INPUT_CLASSES}
+                />
+                {mode === 'register' && (
+                  <span className="mt-1.5 block text-xs text-muted-foreground">
+                    Mínimo 8 caracteres.
+                  </span>
+                )}
+              </label>
+
+              {mode === 'register' && (
+                <label className="block">
+                  <span className="text-sm font-medium text-foreground">Confirmar contraseña</span>
+                  <input
+                    type="password"
+                    value={confirmPassword}
+                    onChange={(event) => setConfirmPassword(event.target.value)}
+                    required
+                    minLength={8}
+                    autoComplete="new-password"
+                    placeholder="Repetí tu contraseña"
+                    className={INPUT_CLASSES}
+                  />
+                </label>
+              )}
+
+              {error && (
+                <Alert tone="danger" role="alert">
+                  {error}
+                </Alert>
+              )}
+
+              <Button type="submit" size="lg" disabled={isSubmitting}>
+                {isSubmitting
+                  ? 'Enviando…'
+                  : mode === 'login'
+                    ? 'Entrar'
+                    : 'Crear cuenta'}
+              </Button>
+
+              <div className="pt-1">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  onClick={handleGoogle}
+                  className="w-full"
+                >
+                  <GoogleIcon />
+                  Continuar con Google
+                </Button>
+                {showGoogleNotice && (
+                  <p role="status" className="mt-2.5 text-xs text-muted-foreground">
+                    Inicio de sesión con Google próximamente.
+                  </p>
+                )}
+                <div className="my-5 flex items-center gap-3" role="separator" aria-label="o">
+                  <span className="h-px flex-1 bg-border" />
+                  <span className="text-xs font-medium text-muted-foreground">o</span>
+                  <span className="h-px flex-1 bg-border" />
+                </div>
+              </div>
+
+              <p className="text-center text-sm text-muted-foreground">
+                {mode === 'login' ? '¿No tenés cuenta?' : '¿Ya tenés cuenta?'}{' '}
+                <button
+                  type="button"
+                  onClick={switchMode}
+                  className="rounded-md font-medium text-accent underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {mode === 'login' ? 'Registrate' : 'Entrá'}
+                </button>
+              </p>
+            </form>
+          </>
         )}
 
-        <form className={cn('space-y-4', googleEnabled ? '' : 'mt-6')} onSubmit={handleSubmit}>
-          {mode === 'register' && (
-            <label className="block">
-              <span className="text-sm font-medium text-foreground">Nombre</span>
-              <input
-                type="text"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                required
-                autoComplete="name"
-                placeholder="Tu nombre"
-                className={INPUT_CLASSES}
-              />
-            </label>
-          )}
-
-          <label className="block">
-            <span className="text-sm font-medium text-foreground">Email</span>
-            <input
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              required
-              autoComplete="email"
-              placeholder="vos@ejemplo.com"
-              className={INPUT_CLASSES}
-            />
-          </label>
-
-          <label className="block">
-            <span className="text-sm font-medium text-foreground">Contraseña</span>
-            <input
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              required
-              minLength={8}
-              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-              placeholder="Mínimo 8 caracteres"
-              className={INPUT_CLASSES}
-            />
-            {mode === 'register' && (
-              <span className="mt-1.5 block text-xs text-muted-foreground">
-                Mínimo 8 caracteres.
-              </span>
-            )}
-          </label>
-
-          {error && (
-            <Alert tone="danger" role="alert">
-              {error}
-            </Alert>
-          )}
-
-          <Button type="submit" size="lg" disabled={isSubmitting}>
-            {isSubmitting
-              ? 'Enviando…'
-              : mode === 'login'
-                ? 'Entrar'
-                : 'Crear cuenta'}
-          </Button>
-
-          <p className="text-center text-sm text-muted-foreground">
-            {mode === 'login' ? '¿No tenés cuenta?' : '¿Ya tenés cuenta?'}{' '}
-            <button
-              type="button"
-              onClick={switchMode}
-              className="rounded-md font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        {!isRecovering && (
+          <p className="mt-5 text-center text-xs text-muted-foreground">
+            <Link
+              to="/"
+              className="font-medium text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
             >
-              {mode === 'login' ? 'Registrate' : 'Entrá'}
-            </button>
+              Volver al inicio
+            </Link>
           </p>
-        </form>
-
-        <p className="mt-5 text-center text-xs text-muted-foreground">
-          <Link
-            to="/"
-            className="font-medium text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
-          >
-            Volver al inicio
-          </Link>
-        </p>
+        )}
       </Card>
     </AuthShell>
   );

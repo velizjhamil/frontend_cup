@@ -211,7 +211,7 @@ export function AppLayout() {
           className="flex items-center gap-2 rounded-lg px-1 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           <GraduationCap
-            className="hidden h-[18px] w-[18px] shrink-0 text-primary md:block"
+            className="hidden h-[18px] w-[18px] shrink-0 text-accent md:block"
             aria-hidden="true"
           />
           <span className="whitespace-nowrap text-[15px] font-semibold tracking-tight text-foreground sm:text-base">

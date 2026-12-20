@@ -243,7 +243,7 @@ export default function Simulation() {
           role="status"
           className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground"
         >
-          <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" />
+          <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
           Restaurando simulacro…
         </p>
       </div>
@@ -425,7 +425,7 @@ export default function Simulation() {
                         className={cn(
                           'h-10 whitespace-nowrap rounded-lg border px-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
                           active
-                            ? 'border-primary bg-primary-soft text-primary'
+                            ? 'border-primary bg-primary-soft text-accent'
                             : 'border-border bg-card text-foreground hover:bg-muted',
                         )}
                       >

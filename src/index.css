@@ -8,10 +8,10 @@
  * de Tailwind: `bg-primary`, `text-muted-foreground`, `border-border`, etc.
  *
  * Contraste WCAG verificado (AA/AAA) en ambos temas:
- * - claro: blanco sobre primary (#0E2F76) 12.4:1; muted-foreground sobre fondo 6.1:1;
- *   pares soft/strong de éxito, alerta, peligro y materias >= 4.9:1.
- * - oscuro: primary-foreground sobre primary (#8FAEFF) 8.4:1; muted-foreground sobre
- *   card 8.3:1; pares soft/strong >= 8.4:1.
+ * - claro: blanco sobre primary (#0E2F76) 12.4:1; muted-foreground sobre fondo 4.9:1;
+ *   accent de enlaces 12.4:1; pares soft/strong >= 4.9:1.
+ * - oscuro: blanco sobre primary (#2563EB) 5.2:1; accent (#60A5FA) sobre fondo
+ *   7.3:1; muted-foreground 7.3:1; pares soft/strong >= 6:1.
  */
 :root {
   color-scheme: light;
@@ -30,6 +30,9 @@
   --primary-soft: 218 48% 95%; /* #EEF2F9 */
   --secondary: 218 31% 90%; /* #DDE3ED */
   --secondary-foreground: 221 79% 26%; /* #0E2F76 */
+
+  /* Acento para textos y enlaces (en claro, el mismo azul marino). */
+  --accent: 221 79% 26%; /* #0E2F76 */
 
   --signal: 221 83% 53%; /* #2563EB */
   --signal-soft: 219 100% 97%; /* #EEF4FF */
@@ -69,24 +72,27 @@
 .dark {
   color-scheme: dark;
 
-  --background: 223 24% 6%; /* #0B0D12 */
-  --foreground: 216 24% 96%; /* #F2F4F7 */
-  --card: 223 24% 6%; /* #0B0D12 */
-  --card-foreground: 216 24% 96%; /* #F2F4F7 */
-  --muted: 222 24% 11%; /* #151922 */
-  --muted-foreground: 218 13% 64%; /* #98A1B0 */
-  --border: 221 19% 17%; /* #232833 */
+  --background: 217 30% 8.4%; /* #0F141C */
+  --foreground: 210 40% 96%; /* #F1F5F9 */
+  --card: 217 27% 11.8%; /* #161C26 */
+  --card-foreground: 210 40% 96%; /* #F1F5F9 */
+  --muted: 217 26% 15.9%; /* #1E2633 */
+  --muted-foreground: 215 20% 65%; /* #94A3B8 */
+  --border: 217 24% 21.6%; /* #2A3444 */
 
-  --primary: 220 24% 93%; /* #E8EBF1 */
-  --primary-hover: 0 0% 100%; /* #FFFFFF */
-  --primary-foreground: 223 24% 6%; /* #0B0D12 */
-  --primary-soft: 221 23% 14%; /* #1B202B */
-  --secondary: 220 19% 18%; /* #262C38 */
-  --secondary-foreground: 220 24% 93%; /* #E8EBF1 */
+  --primary: 217 83% 53%; /* #2563EB */
+  --primary-hover: 224 76% 45%; /* #1D4ED8 */
+  --primary-foreground: 0 0% 100%; /* #FFFFFF */
+  --primary-soft: 222 45% 17%; /* #18243F */
+  --secondary: 217 26% 15.9%; /* #1E2633 */
+  --secondary-foreground: 210 40% 96%; /* #F1F5F9 */
 
-  --signal: 226 100% 75%; /* #7E9DFF */
-  --signal-soft: 224 38% 15%; /* #182036 */
-  --ring: 226 100% 75%; /* #7E9DFF */
+  /* Acento para textos y enlaces: azul claro con AA sobre el fondo oscuro. */
+  --accent: 213 94% 68%; /* #60A5FA */
+
+  --signal: 217 91% 60%; /* #3B82F6 */
+  --signal-soft: 222 45% 17%; /* #18243F */
+  --ring: 213 94% 68%; /* #60A5FA */
 
   --success: 158 64% 52%; /* #34D399 */
   --success-soft: 163 59% 14%; /* #0F3A2E */
@@ -150,6 +156,7 @@
   --color-primary-soft: hsl(var(--primary-soft));
   --color-secondary: hsl(var(--secondary));
   --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-accent: hsl(var(--accent));
 
   --color-signal: hsl(var(--signal));
   --color-signal-soft: hsl(var(--signal-soft));

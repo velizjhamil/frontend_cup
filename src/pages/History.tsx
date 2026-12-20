@@ -252,7 +252,7 @@ export default function History() {
                             <td className="whitespace-nowrap px-4 py-3.5 text-right">
                               <Link
                                 to={`/history/${item.id}`}
-                                className="inline-flex items-center gap-1 rounded-md font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                                className="inline-flex items-center gap-1 rounded-md font-medium text-accent underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                               >
                                 Ver revisión
                                 <ChevronRight className="h-4 w-4" aria-hidden="true" />

@@ -83,7 +83,7 @@ export default function AttemptDetail() {
           role="status"
           className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground"
         >
-          <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" />
+          <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
           Cargando revisión del simulacro…
         </p>
       </div>

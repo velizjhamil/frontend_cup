@@ -200,7 +200,7 @@ export function AiTutorChat(props: AiTutorChatProps) {
               onChange={(e) => setInputValue(e.target.value)}
               placeholder={placeholder}
               disabled={isStreaming}
-              className="h-11 min-w-0 flex-1 rounded-lg border border-border bg-background px-3.5 text-base text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground/70 focus:border-signal focus:ring-2 focus:ring-ring/30 disabled:opacity-60 sm:text-sm"
+              className="h-11 min-w-0 flex-1 rounded-lg border border-border bg-muted px-3.5 text-base text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground/70 focus:border-signal focus:ring-2 focus:ring-ring/30 disabled:opacity-60 sm:text-sm"
             />
             <button
               type="submit"

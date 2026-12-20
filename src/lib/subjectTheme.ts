@@ -41,7 +41,7 @@ const SUBJECT_THEMES: Record<string, SubjectTheme> = {
 
 const FALLBACK_THEME: SubjectTheme = {
   soft: 'bg-primary-soft',
-  strong: 'text-primary',
+  strong: 'text-accent',
   base: 'bg-primary',
   border: 'border-primary',
   icon: BookOpen,
