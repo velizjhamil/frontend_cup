@@ -43,7 +43,7 @@ export function NetworkStatus({ variant = 'overlay' }: NetworkStatusProps) {
       aria-live="polite"
       className={cn(
         position,
-        'flex items-center justify-center gap-2 bg-warning px-4 py-2 text-center text-sm font-bold text-warning-foreground shadow-sm',
+        'flex items-center justify-center gap-2 bg-warning px-4 py-2 text-center text-sm font-medium text-warning-foreground',
       )}
     >
       <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />

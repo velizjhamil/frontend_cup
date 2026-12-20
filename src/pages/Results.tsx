@@ -43,9 +43,9 @@ export default function Results() {
           footer={
             <Link
               to="/dashboard"
-              className="text-xs font-semibold text-muted-foreground underline-offset-2 hover:text-primary hover:underline"
+              className="text-sm font-medium text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
             >
-              Volver al dashboard
+              Volver al inicio
             </Link>
           }
         />

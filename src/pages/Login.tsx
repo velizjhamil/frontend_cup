@@ -13,7 +13,7 @@ type Mode = 'login' | 'register';
 // Borde navy en foco + ring suave: el ring solo (#AAC0E1 sobre blanco) queda
 // por debajo del 3:1 de contraste no textual.
 const INPUT_CLASSES =
-  'mt-1.5 block min-h-12 w-full rounded-2xl border-2 border-border bg-background px-4 py-3 text-base text-foreground placeholder:text-muted-foreground/70 outline-none transition-colors duration-150 focus:border-signal focus:ring-4 focus:ring-signal/20';
+  'mt-1.5 block h-11 w-full rounded-lg border border-border bg-background px-3.5 text-base text-foreground placeholder:text-muted-foreground/70 outline-none transition-colors duration-150 focus:border-signal focus:ring-2 focus:ring-ring/30 sm:text-sm';
 
 const HIGHLIGHTS = [
   'Simulacros cronometrados como el examen oficial',
@@ -128,7 +128,7 @@ export default function Login() {
       highlights={HIGHLIGHTS}
     >
       <Card className="p-6 sm:p-8">
-        <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">
           {mode === 'login' ? 'Entrar' : 'Crear cuenta'}
         </h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
@@ -150,7 +150,7 @@ export default function Login() {
             </Button>
             <div className="my-5 flex items-center gap-3" role="separator" aria-label="o">
               <span className="h-px flex-1 bg-border" />
-              <span className="text-xs font-bold text-muted-foreground">o</span>
+              <span className="text-xs font-medium text-muted-foreground">o</span>
               <span className="h-px flex-1 bg-border" />
             </div>
           </div>
@@ -159,7 +159,7 @@ export default function Login() {
         <form className={cn('space-y-4', googleEnabled ? '' : 'mt-6')} onSubmit={handleSubmit}>
           {mode === 'register' && (
             <label className="block">
-              <span className="text-sm font-semibold text-foreground">Nombre</span>
+              <span className="text-sm font-medium text-foreground">Nombre</span>
               <input
                 type="text"
                 value={name}
@@ -173,7 +173,7 @@ export default function Login() {
           )}
 
           <label className="block">
-            <span className="text-sm font-semibold text-foreground">Email</span>
+            <span className="text-sm font-medium text-foreground">Email</span>
             <input
               type="email"
               value={email}
@@ -186,7 +186,7 @@ export default function Login() {
           </label>
 
           <label className="block">
-            <span className="text-sm font-semibold text-foreground">Contraseña</span>
+            <span className="text-sm font-medium text-foreground">Contraseña</span>
             <input
               type="password"
               value={password}
@@ -223,7 +223,7 @@ export default function Login() {
             <button
               type="button"
               onClick={switchMode}
-              className="rounded-md font-bold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="rounded-md font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {mode === 'login' ? 'Registrate' : 'Entrá'}
             </button>
@@ -233,7 +233,7 @@ export default function Login() {
         <p className="mt-5 text-center text-xs text-muted-foreground">
           <Link
             to="/"
-            className="font-semibold text-muted-foreground underline-offset-2 transition-colors hover:text-primary hover:underline"
+            className="font-medium text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
           >
             Volver al inicio
           </Link>

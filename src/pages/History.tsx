@@ -76,7 +76,7 @@ export default function History() {
           description="Estás navegando en modo invitado. Iniciá sesión o creá una cuenta para guardar y revisar tu historial de simulacros a lo largo del tiempo."
           action={
             <>
-              <p className="text-sm font-bold text-primary">Disponible con tu cuenta</p>
+              <p className="text-xs font-medium text-muted-foreground">Disponible con tu cuenta</p>
               <Button type="button" onClick={() => navigate('/login')}>
                 <LogIn className="h-4 w-4" aria-hidden="true" />
                 Iniciar sesión o crear cuenta
@@ -86,9 +86,9 @@ export default function History() {
           footer={
             <Link
               to="/dashboard"
-              className="text-xs font-semibold text-muted-foreground underline-offset-2 hover:text-primary hover:underline"
+              className="text-sm font-medium text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
             >
-              Volver al dashboard
+              Volver al inicio
             </Link>
           }
         />
@@ -106,20 +106,20 @@ export default function History() {
 
   return (
     <div className="min-h-full bg-background pb-12">
-      <div className="mx-auto max-w-4xl space-y-5 px-4 pt-6 sm:px-6">
-        <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mx-auto max-w-4xl space-y-5 px-4 pt-8 sm:px-6">
+        <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-[28px]">
               Mi historial de simulacros
             </h1>
-            <p className="mt-1 truncate text-sm text-muted-foreground">{user.name || user.email}</p>
+            <p className="mt-1.5 truncate text-sm text-muted-foreground">{user.name || user.email}</p>
           </div>
           <Link
             to="/dashboard"
-            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 self-start rounded-2xl px-3 text-sm font-bold text-primary transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40 sm:self-auto"
+            className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-md py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Volver al dashboard
+            Volver al inicio
           </Link>
         </header>
 
@@ -127,14 +127,14 @@ export default function History() {
           {totalAttempts > 0 && (
             <dl className="grid grid-cols-2 gap-3 sm:max-w-md">
               <Card className="p-4">
-                <dt className="text-xs font-semibold text-muted-foreground">Simulacros rendidos</dt>
-                <dd className="mt-1 font-display text-3xl font-extrabold tabular-nums text-foreground">
+                <dt className="text-xs font-medium text-muted-foreground">Simulacros rendidos</dt>
+                <dd className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-foreground">
                   {totalAttempts}
                 </dd>
               </Card>
               <Card className="p-4">
-                <dt className="text-xs font-semibold text-muted-foreground">Promedio general</dt>
-                <dd className="mt-1 font-display text-3xl font-extrabold tabular-nums text-foreground">
+                <dt className="text-xs font-medium text-muted-foreground">Promedio general</dt>
+                <dd className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-foreground">
                   {averagePercentage}%
                 </dd>
               </Card>
@@ -147,7 +147,7 @@ export default function History() {
               {[0, 1, 2].map((item) => (
                 <div
                   key={item}
-                  className="h-20 animate-pulse rounded-3xl border border-border bg-muted/70"
+                  className="h-20 animate-pulse rounded-xl border border-border bg-muted/60"
                 />
               ))}
             </div>
@@ -190,7 +190,7 @@ export default function History() {
                             <p className="text-xs font-semibold text-muted-foreground">
                               {formatDate(item.createdAt)}
                             </p>
-                            <p className="mt-1 font-display text-2xl font-extrabold tabular-nums text-foreground">
+                            <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-foreground">
                               {item.score}
                               <span className="text-base font-semibold text-muted-foreground">
                                 {' '}/ {item.totalQuestions}
@@ -206,7 +206,7 @@ export default function History() {
                         </div>
                         <Link
                           to={`/history/${item.id}`}
-                          className="mt-4 inline-flex min-h-11 w-full items-center justify-between rounded-2xl bg-muted px-4 text-sm font-bold text-primary transition-colors hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
+                          className="mt-4 inline-flex h-10 w-full items-center justify-between rounded-lg border border-border px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                         >
                           Ver revisión
                           <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -221,12 +221,12 @@ export default function History() {
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse text-left text-sm">
                     <thead>
-                      <tr className="border-b border-border bg-muted/60 text-xs font-bold text-muted-foreground">
-                        <th className="px-4 py-3 font-bold">Fecha</th>
-                        <th className="px-4 py-3 font-bold">Nota</th>
-                        <th className="px-4 py-3 font-bold">Porcentaje</th>
-                        <th className="px-4 py-3 font-bold">Estado</th>
-                        <th className="px-4 py-3 text-right font-bold">Detalle</th>
+                      <tr className="border-b border-border bg-muted/60 text-xs font-medium text-muted-foreground">
+                        <th className="px-4 py-3 font-medium">Fecha</th>
+                        <th className="px-4 py-3 font-medium">Nota</th>
+                        <th className="px-4 py-3 font-medium">Porcentaje</th>
+                        <th className="px-4 py-3 font-medium">Estado</th>
+                        <th className="px-4 py-3 text-right font-medium">Detalle</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border bg-card">
@@ -238,7 +238,7 @@ export default function History() {
                             <td className="whitespace-nowrap px-4 py-3.5 text-muted-foreground">
                               {formatDate(item.createdAt)}
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3.5 font-display font-bold text-foreground tabular-nums">
+                            <td className="whitespace-nowrap px-4 py-3.5 font-semibold text-foreground tabular-nums">
                               {item.score} / {item.totalQuestions}
                             </td>
                             <td className="whitespace-nowrap px-4 py-3.5 text-foreground tabular-nums">
@@ -252,7 +252,7 @@ export default function History() {
                             <td className="whitespace-nowrap px-4 py-3.5 text-right">
                               <Link
                                 to={`/history/${item.id}`}
-                                className="inline-flex items-center gap-1 rounded-lg font-bold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
+                                className="inline-flex items-center gap-1 rounded-md font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                               >
                                 Ver revisión
                                 <ChevronRight className="h-4 w-4" aria-hidden="true" />

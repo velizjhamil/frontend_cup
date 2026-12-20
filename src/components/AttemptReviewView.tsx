@@ -79,14 +79,14 @@ function AnswerRow({
   const ToneIcon = ANSWER_TONE_ICONS[tone];
 
   return (
-    <div className={cn('rounded-2xl border px-3.5 py-3 text-sm', ANSWER_TONE_CLASSES[tone])}>
-      <span className="mb-1 flex items-center gap-1.5 text-xs font-bold opacity-80">
+    <div className={cn('rounded-lg border px-3.5 py-3 text-sm', ANSWER_TONE_CLASSES[tone])}>
+      <span className="mb-1 flex items-center gap-1.5 text-xs font-semibold opacity-80">
         <ToneIcon className="h-3.5 w-3.5" aria-hidden="true" />
         {label}
       </span>
       {optionKey ? (
         <div className="flex items-start gap-2">
-          <strong className="shrink-0 font-display">{optionKey})</strong>
+          <strong className="shrink-0 font-semibold">{optionKey})</strong>
           {optionText ? (
             <MarkdownRenderer content={optionText} variant="inline" />
           ) : (
@@ -123,7 +123,7 @@ function ReviewCard({
     <Card className="space-y-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-display text-sm font-bold text-foreground">
+          <span className="text-sm font-semibold text-foreground">
             Pregunta {index + 1}
           </span>
           <SubjectChip subjectCode={item.subjectCode} subjectName={item.subjectName} />
@@ -154,17 +154,17 @@ function ReviewCard({
       </div>
 
       {(item.explanationMd || item.procedureMd) && (
-        <div className="space-y-4 rounded-2xl border border-border bg-muted/50 p-4 text-sm text-foreground">
+        <div className="space-y-4 border-t border-border pt-4 text-sm text-foreground">
           {item.explanationMd && (
             <div>
-              <p className="mb-1 text-xs font-bold text-muted-foreground">Explicación</p>
+              <p className="mb-1 text-xs font-semibold text-muted-foreground">Explicación</p>
               <MarkdownRenderer content={item.explanationMd} />
             </div>
           )}
 
           {item.procedureMd && (
             <div>
-              <p className="mb-1 text-xs font-bold text-muted-foreground">
+              <p className="mb-1 text-xs font-semibold text-muted-foreground">
                 Procedimiento paso a paso
               </p>
               <MarkdownRenderer content={item.procedureMd} />
@@ -260,166 +260,144 @@ export function AttemptReviewView({
 
   return (
     <div className="min-h-full bg-background pb-12">
-      <div className="mx-auto max-w-2xl space-y-6 px-4 pt-6 sm:px-6">
-        <Card className="overflow-hidden">
-          <div className="study-hero relative overflow-hidden px-5 py-7 sm:px-8">
-            <div
-              aria-hidden="true"
-              className="study-dots pointer-events-none absolute inset-0 opacity-50"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full bg-white/5"
-            />
+      <div className="mx-auto max-w-2xl space-y-6 px-4 pt-8 sm:px-6 sm:pt-10">
+        <header>
+          <p className="text-sm text-muted-foreground">{headerSubtitle}</p>
+          <div className="mt-1 flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-[28px]">
+              {isApproved ? '¡Aprobaste!' : 'Seguí practicando'}
+            </h1>
+            <Badge tone={isApproved ? 'success' : 'warning'}>
+              {isApproved ? 'Aprobado' : 'A seguir'}
+            </Badge>
+          </div>
+        </header>
 
-            <div className="relative">
-              <p className="text-center text-xs font-semibold text-brand-100 sm:text-left">
-                {headerSubtitle}
+        <Card className="p-5 sm:p-6">
+          <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:gap-7 sm:text-left">
+            <ProgressRing
+              value={evaluation.percentage}
+              size={124}
+              strokeWidth={10}
+              indicatorClassName={isApproved ? 'stroke-success' : 'stroke-warning'}
+              ariaLabel={evaluation.percentage + '% de aciertos'}
+            >
+              <span className="text-2xl font-semibold tabular-nums text-foreground">
+                {evaluation.percentage}
+                <span className="text-sm font-medium text-muted-foreground">%</span>
+              </span>
+              <span className="text-[11px] font-medium text-muted-foreground">aciertos</span>
+            </ProgressRing>
+
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-muted-foreground">Nota final</p>
+              <p className="mt-0.5 text-3xl font-semibold tabular-nums tracking-tight text-foreground">
+                {evaluation.score}
+                <span className="text-lg font-medium text-muted-foreground">
+                  {' '}/ {evaluation.totalQuestions}
+                </span>
               </p>
-
-              <div className="mt-5 flex flex-col items-center gap-5 sm:flex-row sm:justify-center sm:gap-8">
-                <ProgressRing
-                  value={evaluation.percentage}
-                  size={148}
-                  strokeWidth={12}
-                  trackClassName="stroke-white/15"
-                  indicatorClassName={isApproved ? 'stroke-emerald-300' : 'stroke-amber-300'}
-                  ariaLabel={evaluation.percentage + '% de aciertos'}
-                >
-                  <span className="font-display text-4xl font-extrabold tabular-nums text-white">
-                    {evaluation.percentage}
-                    <span className="text-lg">%</span>
-                  </span>
-                  <span className="text-[11px] font-semibold text-brand-100">aciertos</span>
-                </ProgressRing>
-
-                <div className="text-center sm:text-left">
-                  <span
-                    className={cn(
-                      'inline-flex rounded-full px-3 py-1 text-xs font-extrabold',
-                      isApproved
-                        ? 'bg-emerald-300 text-emerald-950'
-                        : 'bg-amber-300 text-amber-950',
-                    )}
-                  >
-                    {isApproved ? 'Aprobado' : 'A seguir'}
-                  </span>
-                  <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-white">
-                    {isApproved ? '¡Aprobaste!' : 'Seguí practicando'}
-                  </h1>
-                  <p className="mt-2 text-sm text-brand-100">
-                    Nota{' '}
-                    <strong className="font-display text-2xl font-extrabold tabular-nums text-white">
-                      {evaluation.score} / {evaluation.totalQuestions}
-                    </strong>
-                  </p>
-                  <p className="text-sm text-brand-100/90">
-                    {evaluation.percentage}% de aciertos
-                  </p>
-                </div>
-              </div>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {evaluation.percentage}% de aciertos
+              </p>
             </div>
           </div>
 
-          <div className="space-y-5 p-5 sm:p-6">
-            <dl className="grid grid-cols-3 gap-2.5 text-center">
-              <div className="rounded-2xl border border-border bg-muted/50 p-3">
-                <dt className="text-xs font-semibold text-muted-foreground">Respondidas</dt>
-                <dd className="mt-0.5 font-display text-lg font-extrabold text-foreground">
-                  {evaluation.answeredCount}
-                </dd>
-              </div>
-              <div className="rounded-2xl border border-border bg-muted/50 p-3">
-                <dt className="text-xs font-semibold text-muted-foreground">Sin responder</dt>
-                <dd className="mt-0.5 font-display text-lg font-extrabold text-foreground">
-                  {evaluation.unansweredCount}
-                </dd>
-              </div>
-              <div className="rounded-2xl border border-border bg-muted/50 p-3">
-                <dt className="text-xs font-semibold text-muted-foreground">Tiempo</dt>
-                <dd className="mt-0.5 font-display text-lg font-extrabold text-foreground tabular-nums">
-                  {durationLabel}
-                </dd>
-              </div>
-            </dl>
-
-            <div className="space-y-3">
-              <h2 className="font-display text-base font-bold text-foreground">
-                Desglose por materia
-              </h2>
-              <div className="space-y-3">
-                {evaluation.bySubject.map((subject) => {
-                  const theme = subjectTheme(subject.subjectCode, subject.subjectName);
-
-                  return (
-                    <div key={subject.subjectId} className="space-y-1.5">
-                      <div className="flex items-center justify-between gap-2 text-sm">
-                        <span className="flex min-w-0 items-center gap-2 font-semibold text-foreground">
-                          <SubjectIcon
-                            subjectCode={subject.subjectCode}
-                            subjectName={subject.subjectName}
-                            className="h-7 w-7"
-                            iconClassName="h-4 w-4"
-                          />
-                          <span className="truncate">{subject.subjectName}</span>
-                        </span>
-                        <span className="shrink-0 text-muted-foreground tabular-nums">
-                          <strong className="font-bold text-foreground">{subject.correct}</strong>
-                          /{subject.total} ({subject.percentage}%)
-                        </span>
-                      </div>
-                      <div className="h-2.5 overflow-hidden rounded-full bg-muted">
-                        <div
-                          className={cn('h-full rounded-full transition-all', theme.base)}
-                          style={{ width: `${Math.min(subject.percentage, 100)}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+          <dl className="mt-5 grid grid-cols-3 divide-x divide-border border-t border-border pt-4 text-center">
+            <div className="px-2">
+              <dt className="text-xs font-medium text-muted-foreground">Respondidas</dt>
+              <dd className="mt-0.5 text-lg font-semibold tabular-nums text-foreground">
+                {evaluation.answeredCount}
+              </dd>
             </div>
+            <div className="px-2">
+              <dt className="text-xs font-medium text-muted-foreground">Sin responder</dt>
+              <dd className="mt-0.5 text-lg font-semibold tabular-nums text-foreground">
+                {evaluation.unansweredCount}
+              </dd>
+            </div>
+            <div className="px-2">
+              <dt className="text-xs font-medium text-muted-foreground">Tiempo</dt>
+              <dd className="mt-0.5 text-lg font-semibold tabular-nums text-foreground">
+                {durationLabel}
+              </dd>
+            </div>
+          </dl>
 
-            {failedQuestionIds.length > 0 && (
-              <div className="space-y-2 pt-1">
-                <Button
-                  type="button"
-                  variant="warning"
-                  onClick={() => void handleRetryErrors()}
-                  disabled={isStartingRetry}
-                >
-                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                  {isStartingRetry
-                    ? 'Preparando repaso...'
-                    : `Repasar mis errores (${failedQuestionIds.length} ${failedQuestionIds.length === 1 ? 'pregunta' : 'preguntas'})`}
-                </Button>
-                {retryError && (
-                  <Alert tone="danger" role="alert" className="text-center">
-                    {retryError}
-                  </Alert>
-                )}
-              </div>
-            )}
+          <div className="mt-6 space-y-3">
+            <h2 className="text-sm font-semibold text-foreground">Desglose por materia</h2>
+            <div className="space-y-3">
+              {evaluation.bySubject.map((subject) => {
+                const theme = subjectTheme(subject.subjectCode, subject.subjectName);
 
-            <div className="grid gap-2 pt-1 sm:grid-cols-2">
-              <Button type="button" onClick={() => navigate('/simulation')}>
-                Nuevo simulacro
-              </Button>
-              {secondaryAction ?? (
-                <button
-                  type="button"
-                  onClick={() => navigate('/dashboard')}
-                  className={buttonStyles({ variant: 'outline' })}
-                >
-                  Volver al dashboard
-                </button>
+                return (
+                  <div key={subject.subjectId} className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2 text-sm">
+                      <span className="flex min-w-0 items-center gap-2 font-medium text-foreground">
+                        <SubjectIcon
+                          subjectCode={subject.subjectCode}
+                          subjectName={subject.subjectName}
+                          className="h-7 w-7"
+                          iconClassName="h-4 w-4"
+                        />
+                        <span className="truncate">{subject.subjectName}</span>
+                      </span>
+                      <span className="shrink-0 text-muted-foreground tabular-nums">
+                        <strong className="font-semibold text-foreground">{subject.correct}</strong>
+                        /{subject.total} ({subject.percentage}%)
+                      </span>
+                    </div>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                      <div
+                        className={cn('h-full rounded-full transition-all', theme.base)}
+                        style={{ width: `${Math.min(subject.percentage, 100)}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {failedQuestionIds.length > 0 && (
+            <div className="mt-6 space-y-2">
+              <button
+                type="button"
+                onClick={() => void handleRetryErrors()}
+                disabled={isStartingRetry}
+                className={buttonStyles({ variant: 'outline' })}
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                {isStartingRetry
+                  ? 'Preparando repaso...'
+                  : `Repasar mis errores (${failedQuestionIds.length} ${failedQuestionIds.length === 1 ? 'pregunta' : 'preguntas'})`}
+              </button>
+              {retryError && (
+                <Alert tone="danger" role="alert">
+                  {retryError}
+                </Alert>
               )}
             </div>
+          )}
+
+          <div className="mt-5 grid gap-2 border-t border-border pt-5 sm:grid-cols-2">
+            <Button type="button" onClick={() => navigate('/simulation')}>
+              Nuevo simulacro
+            </Button>
+            {secondaryAction ?? (
+              <button
+                type="button"
+                onClick={() => navigate('/dashboard')}
+                className={buttonStyles({ variant: 'outline' })}
+              >
+                Volver al inicio
+              </button>
+            )}
           </div>
         </Card>
 
         <section className="space-y-4">
-          <h2 className="px-1 font-display text-lg font-bold text-foreground">
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">
             Revisión de respuestas ({evaluation.results.length})
           </h2>
 

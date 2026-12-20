@@ -16,17 +16,17 @@ import type { AttemptHistoryItem } from '../types/attempt';
 const CHART_PALETTES = {
   light: {
     line: '#0E2F76',
-    area: '#2F6BFF',
-    grid: '#D3E0F7',
-    axis: '#4C5D80',
+    area: '#2563EB',
+    grid: '#E4E7EC',
+    axis: '#667085',
     dotStroke: '#FFFFFF',
   },
   dark: {
-    line: '#8FAEFF',
-    area: '#2F6BFF',
-    grid: '#263760',
-    axis: '#A8B7D9',
-    dotStroke: '#0B1328',
+    line: '#E8EBF1',
+    area: '#7E9DFF',
+    grid: '#232833',
+    axis: '#98A1B0',
+    dotStroke: '#0B0D12',
   },
 } as const;
 
@@ -42,9 +42,9 @@ type ChartTooltipProps = {
 function ChartTooltip({ active, label, payload }: ChartTooltipProps) {
   if (!active || !payload || payload.length === 0) return null;
   return (
-    <div className="rounded-2xl border border-border bg-card px-3 py-2 text-xs text-foreground shadow-card">
+    <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground shadow-pop">
       <p className="text-muted-foreground">{label}</p>
-      <p className="mt-0.5 text-sm font-bold text-foreground tabular-nums">
+      <p className="mt-0.5 text-sm font-semibold text-foreground tabular-nums">
         {payload[0]?.value}% aciertos
       </p>
     </div>
@@ -77,7 +77,7 @@ export function AttemptHistoryChart({ data }: AttemptHistoryChartProps) {
 
   if (data.length === 0) {
     return (
-      <p className="rounded-2xl bg-muted px-4 py-3 text-sm text-muted-foreground">
+      <p className="rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">
         Todavía no tenés simulacros registrados para graficar tu progreso.
       </p>
     );
@@ -95,12 +95,6 @@ export function AttemptHistoryChart({ data }: AttemptHistoryChartProps) {
     <div className="h-60 w-full md:h-72">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={points} margin={{ top: 12, right: 8, bottom: 4, left: -12 }}>
-          <defs>
-            <linearGradient id="attempt-progress-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={colors.area} stopOpacity={0.35} />
-              <stop offset="100%" stopColor={colors.area} stopOpacity={0.02} />
-            </linearGradient>
-          </defs>
           <CartesianGrid vertical={false} stroke={colors.grid} strokeDasharray="4 6" />
           <XAxis
             dataKey="label"
@@ -126,8 +120,9 @@ export function AttemptHistoryChart({ data }: AttemptHistoryChartProps) {
             type="monotone"
             dataKey="percentage"
             stroke={colors.line}
-            strokeWidth={2.5}
-            fill="url(#attempt-progress-fill)"
+            strokeWidth={2}
+            fill={colors.area}
+            fillOpacity={0.12}
             dot={
               points.length <= 12
                 ? { r: 3, fill: colors.line, stroke: colors.dotStroke, strokeWidth: 2 }

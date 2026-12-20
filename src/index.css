@@ -63,7 +63,6 @@
   --subject-english-soft: 166 57% 93%; /* #E2F7F2 */
   --subject-english-strong: 168 84% 25%; /* #0A7660 */
 
-  --elevation-card: none;
   --elevation-pop: 0 16px 40px -12px hsl(223 17% 8% / 0.16);
 }
 
@@ -117,13 +116,11 @@
   --subject-english-soft: 170 57% 15%; /* #103B34 */
   --subject-english-strong: 167 70% 74%; /* #8DEBD6 */
 
-  --elevation-card: none;
   --elevation-pop: 0 16px 40px -12px hsl(0 0% 0% / 0.6);
 }
 
 @theme {
   --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
 
   /* Marca fija (héroes y header): no cambia con el tema. */
   --color-brand-950: #07142f;
@@ -186,7 +183,6 @@
   --color-subject-english-soft: hsl(var(--subject-english-soft));
   --color-subject-english-strong: hsl(var(--subject-english-strong));
 
-  --shadow-card: var(--elevation-card);
   --shadow-pop: var(--elevation-pop);
 }
 
@@ -210,29 +206,6 @@
     outline: 2px solid hsl(var(--ring));
     outline-offset: 2px;
   }
-}
-
-/* Fondo de marca para héroes (auth, header del simulacro, tarjeta de resultado). */
-.study-hero {
-  background-color: #0e2f76;
-  background-image:
-    radial-gradient(circle at 12% 8%, hsl(223 100% 59% / 0.5), transparent 42%),
-    radial-gradient(circle at 92% 94%, hsl(168 84% 42% / 0.32), transparent 44%),
-    linear-gradient(150deg, #0e2f76 0%, #0a1f52 55%, #07142f 100%);
-  color: #ffffff;
-}
-
-.study-dots {
-  background-image: radial-gradient(hsl(0 0% 100% / 0.18) 1px, transparent 1px);
-  background-size: 18px 18px;
-}
-
-/* Anillo decorativo del héroe de marca. */
-.study-ring {
-  border: 1px solid hsl(0 0% 100% / 0.18);
-  box-shadow:
-    0 0 0 18px hsl(0 0% 100% / 0.05),
-    0 0 0 44px hsl(0 0% 100% / 0.04);
 }
 
 /*

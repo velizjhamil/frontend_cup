@@ -5,12 +5,9 @@ import {
   CheckCircle2,
   Database,
   Lock,
-  PlayCircle,
   RefreshCw,
-  SlidersHorizontal,
   Sparkles,
   Target,
-  TrendingUp,
   type LucideIcon,
 } from 'lucide-react';
 import { fetchQuestions, getAttemptsHistory, getStudyRecommendations, getWeakPoints } from '../api/client';
@@ -62,7 +59,7 @@ function SectionHeader({ title, description, aside }: SectionHeaderProps) {
   return (
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <h2 className="font-display text-lg font-bold tracking-tight text-foreground">{title}</h2>
+        <h2 className="text-base font-semibold tracking-tight text-foreground">{title}</h2>
         <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{description}</p>
       </div>
       {aside}
@@ -80,14 +77,12 @@ type StatRowProps = {
 
 function StatRow({ icon: Icon, label, value, hint, action }: StatRowProps) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-border bg-muted/40 px-3.5 py-3">
-      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-card text-primary shadow-sm">
-        <Icon className="h-5 w-5" aria-hidden="true" />
-      </span>
+    <div className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+      <Icon className="h-[18px] w-[18px] shrink-0 text-muted-foreground" aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <dt className="text-xs font-semibold text-muted-foreground">{label}</dt>
+        <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
         <dd className="mt-0.5">
-          <span className="block font-display text-lg font-extrabold leading-tight text-foreground tabular-nums">
+          <span className="block text-base font-semibold leading-tight text-foreground tabular-nums">
             {value}
           </span>
           {hint && (
@@ -279,7 +274,7 @@ export default function Dashboard() {
       type="button"
       onClick={() => void syncBank()}
       disabled={isSyncing}
-      className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-xs font-bold text-primary transition-colors duration-150 hover:border-secondary hover:bg-muted focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-60"
+      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-60"
     >
       <RefreshCw className={cn('h-3.5 w-3.5', isSyncing && 'animate-spin')} aria-hidden="true" />
       {isSyncing ? 'Sincronizando' : hasBank ? 'Actualizar' : 'Descargar'}
@@ -297,10 +292,10 @@ export default function Dashboard() {
       <div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6 lg:py-8">
         {/* 1. Bienvenida */}
         <header className="min-w-0">
-          <h1 className="truncate font-display text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+          <h1 className="truncate text-2xl font-semibold tracking-tight text-foreground sm:text-[28px]">
             {greeting}
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
+          <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>
         </header>
 
         {isGuest && !user && (
@@ -358,16 +353,16 @@ export default function Dashboard() {
                       : averageValue.toFixed(1) + '% de promedio de aciertos'
                   }
                 >
-                  <span className="font-display text-4xl font-extrabold tabular-nums text-foreground">
+                  <span className="text-3xl font-semibold tracking-tight tabular-nums text-foreground">
                     {isLoadingHistory ? '…' : averagePercentage}
                   </span>
-                  <span className="mt-0.5 max-w-24 text-xs font-semibold leading-tight text-muted-foreground">
+                  <span className="mt-0.5 max-w-24 text-xs font-medium leading-tight text-muted-foreground">
                     promedio de aciertos
                   </span>
                 </ProgressRing>
               </div>
 
-              <dl className="space-y-2.5">
+              <dl className="divide-y divide-border">
                 <StatRow
                   icon={CheckCircle2}
                   label="Simulacros realizados"
@@ -403,12 +398,9 @@ export default function Dashboard() {
           </section>
         ) : (
           <section aria-label="Progreso" className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <Card className="flex flex-col items-start gap-4 p-6 md:p-7 lg:col-span-7">
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-soft text-primary">
-                <TrendingUp className="h-6 w-6" aria-hidden="true" />
-              </span>
+            <Card className="flex flex-col items-start gap-3 p-5 md:p-6 lg:col-span-7">
               <div>
-                <h2 className="font-display text-xl font-bold tracking-tight text-foreground">
+                <h2 className="text-base font-semibold tracking-tight text-foreground">
                   Progreso y puntos débiles
                 </h2>
                 <p className="mt-1.5 max-w-md text-sm leading-relaxed text-muted-foreground">
@@ -417,17 +409,17 @@ export default function Dashboard() {
               </div>
               <Link
                 to="/login"
-                className={buttonStyles({ className: 'w-full sm:w-auto sm:px-6' })}
+                className={buttonStyles({ className: 'mt-2 w-full sm:w-auto sm:px-5' })}
               >
                 Iniciar sesión
               </Link>
             </Card>
 
             <Card className="flex flex-col justify-center gap-3 p-5 md:p-6 lg:col-span-5">
-              <p className="text-xs font-semibold text-muted-foreground">
+              <p className="text-xs font-medium text-muted-foreground">
                 {accountOnlyHint}
               </p>
-              <dl>
+              <dl className="divide-y divide-border">
                 <StatRow
                   icon={Database}
                   label="Banco offline"
@@ -449,56 +441,52 @@ export default function Dashboard() {
 
         {/* 3. Acciones */}
         <section aria-label="Empezar a practicar" className="grid gap-5 md:grid-cols-5">
-          <div className="study-hero relative flex flex-col justify-between gap-5 overflow-hidden rounded-3xl p-5 shadow-card sm:flex-row sm:items-center md:col-span-3 md:p-6">
-            <div aria-hidden="true" className="study-dots pointer-events-none absolute inset-0 opacity-50" />
-            <div className="relative min-w-0">
-              <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 text-white">
-                <PlayCircle className="h-6 w-6" aria-hidden="true" />
-              </span>
-              <h2 className="mt-3 font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
+          <Card className="flex flex-col justify-between gap-5 p-5 sm:flex-row sm:items-center md:col-span-3 md:p-6">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Simulacro oficial
+              </p>
+              <h2 className="mt-1 text-lg font-semibold tracking-tight text-foreground sm:text-xl">
                 Simulacro Oficial CUP
               </h2>
-              <p className="mt-1 text-sm text-brand-100">
-                {OFFICIAL_EXAM_SIZE} preguntas en {OFFICIAL_EXAM_MINUTES} minutos,
-                {' '}como en el examen oficial.
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                {OFFICIAL_EXAM_SIZE} preguntas en {OFFICIAL_EXAM_MINUTES} minutos, como en el
+                examen oficial.
               </p>
             </div>
 
-            <div className="relative shrink-0">
+            <div className="shrink-0">
               {isSimulationRunning ? (
-                <Link to="/simulation" className={buttonStyles({ variant: 'inverse', size: 'lg' })}>
-                  <PlayCircle className="h-5 w-5" aria-hidden="true" />
+                <Link
+                  to="/simulation"
+                  className={buttonStyles({ size: 'lg', className: 'sm:w-auto' })}
+                >
                   Continuar simulacro en curso
                 </Link>
               ) : hasBank ? (
                 <Link
                   to="/simulation?mode=official"
-                  className={buttonStyles({ variant: 'inverse', size: 'lg' })}
+                  className={buttonStyles({ size: 'lg', className: 'sm:w-auto' })}
                 >
-                  <PlayCircle className="h-5 w-5" aria-hidden="true" />
                   Rendir simulacro oficial
                 </Link>
               ) : (
                 <Button
                   type="button"
-                  variant="inverse"
                   size="lg"
                   onClick={() => void syncBank()}
                   disabled={isSyncing}
+                  className="sm:w-auto"
                 >
-                  <Database className="h-5 w-5" aria-hidden="true" />
                   {isSyncing ? 'Descargando banco…' : 'Descargar banco para empezar'}
                 </Button>
               )}
             </div>
-          </div>
+          </Card>
 
           <Card className="flex flex-col gap-4 p-5 md:col-span-2 md:p-6">
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-muted text-primary">
-              <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
-            </span>
             <div className="min-w-0 flex-1">
-              <h2 className="font-display text-lg font-bold tracking-tight text-foreground">
+              <h2 className="text-base font-semibold tracking-tight text-foreground">
                 Práctica personalizada por materia
               </h2>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
@@ -514,7 +502,7 @@ export default function Dashboard() {
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             ) : (
-              <p className="mt-auto text-xs font-semibold text-muted-foreground">
+              <p className="mt-auto text-xs font-medium text-muted-foreground">
                 Descargá el banco para practicar.
               </p>
             )}
@@ -550,7 +538,7 @@ export default function Dashboard() {
             {!isLoadingWeakPoints && !weakPointsError && weakPoints && (
               <>
                 {weakPoints.byTopic.length === 0 && (
-                  <p className="rounded-2xl bg-muted px-4 py-3 text-sm text-muted-foreground">
+                  <p className="rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">
                     {weakPoints.totalAnswersAnalyzed === 0
                       ? 'Todavía no hay simulacros guardados en tu cuenta para detectar puntos débiles.'
                       : '¡Impecable! No registrás errores en tus intentos guardados.'}
@@ -576,7 +564,7 @@ export default function Dashboard() {
                                   subjectName={topicItem.subjectName}
                                 />
                               </div>
-                              <span className="shrink-0 text-sm font-bold text-foreground tabular-nums">
+                              <span className="shrink-0 text-sm font-semibold text-foreground tabular-nums">
                                 {topicItem.errorRate}%
                                 <span className="ml-1 font-normal text-muted-foreground">
                                   ({topicItem.wrongCount}/{topicItem.totalSeen})
@@ -617,15 +605,15 @@ export default function Dashboard() {
 
                     {weakPoints.byQuestion.length > 0 && (
                       <div className="space-y-2">
-                        <h3 className="text-xs font-bold text-muted-foreground">
+                        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                           Preguntas más falladas
                         </h3>
-                        <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border">
+                        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border">
                           {weakPoints.byQuestion.slice(0, 3).map((q) => (
                             <li key={q.questionId} className="space-y-1.5 px-3.5 py-3 text-sm">
                               <div className="flex items-center justify-between gap-2">
                                 <SubjectChip subjectName={q.subjectName} />
-                                <span className="shrink-0 text-xs font-bold text-danger-strong tabular-nums">
+                                <span className="shrink-0 text-xs font-semibold text-danger-strong tabular-nums">
                                   {q.wrongCount} {q.wrongCount === 1 ? 'error' : 'errores'}
                                 </span>
                               </div>
@@ -660,7 +648,7 @@ export default function Dashboard() {
                     </Alert>
                   )}
                   {recommendations && (
-                    <div className="rounded-2xl bg-muted/60 p-4 text-sm">
+                    <div className="rounded-lg border border-border bg-muted/40 p-4 text-sm">
                       <MarkdownRenderer content={recommendations.recommendationsMd} />
                     </div>
                   )}

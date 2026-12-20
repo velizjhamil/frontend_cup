@@ -19,10 +19,8 @@ export function RequireSession() {
   if (isPending) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-background text-muted-foreground">
-        <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-          <GraduationCap className="h-6 w-6" aria-hidden="true" />
-        </span>
-        <p className="text-sm font-semibold">Cargando…</p>
+        <GraduationCap className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
+        <p className="text-sm font-medium text-muted-foreground">Cargando…</p>
       </div>
     );
   }

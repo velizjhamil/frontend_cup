@@ -81,7 +81,7 @@ export default function AttemptDetail() {
       <div className="flex min-h-full items-center justify-center bg-background p-4 py-10">
         <p
           role="status"
-          className="inline-flex items-center gap-2 rounded-2xl border border-border bg-card px-5 py-4 text-sm font-semibold text-muted-foreground shadow-card"
+          className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground"
         >
           <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" />
           Cargando revisión del simulacro…

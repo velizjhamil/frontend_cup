@@ -1,5 +1,4 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, LogIn, PlayCircle, Sparkles } from 'lucide-react';
 import { AuthShell } from '../components/AuthShell';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -27,11 +26,8 @@ export default function Landing() {
       subtitle="Practicá Inglés, Computación, Matemáticas y Física con preguntas del examen de admisión, y seguí tu progreso."
       showSubjects
     >
-      <Card className="p-6 sm:p-8">
-        <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-soft text-primary">
-          <Sparkles className="h-6 w-6" aria-hidden="true" />
-        </span>
-        <h2 className="mt-4 font-display text-2xl font-bold tracking-tight text-foreground">
+      <Card className="p-6 sm:p-7">
+        <h2 className="text-xl font-semibold tracking-tight text-foreground">
           Empezá a practicar
         </h2>
         <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
@@ -41,18 +37,15 @@ export default function Landing() {
         <div className="mt-6 space-y-3">
           {user ? (
             <Button type="button" size="lg" onClick={() => navigate('/dashboard')}>
-              <LayoutDashboard className="h-5 w-5" aria-hidden="true" />
-              Ir a mi dashboard
+              Ir al inicio
             </Button>
           ) : (
             <Button type="button" size="lg" onClick={() => navigate('/login')}>
-              <LogIn className="h-5 w-5" aria-hidden="true" />
               Entrar
             </Button>
           )}
 
           <Button type="button" variant="outline" size="lg" onClick={startAsGuest}>
-            <PlayCircle className="h-5 w-5" aria-hidden="true" />
             Probar como invitado
           </Button>
         </div>
@@ -61,7 +54,7 @@ export default function Landing() {
           Como invitado tus intentos se guardan solo en este dispositivo.{' '}
           <Link
             to="/login"
-            className="font-bold text-primary underline-offset-2 hover:underline"
+            className="font-medium text-primary underline-offset-2 hover:underline"
           >
             Crear una cuenta
           </Link>

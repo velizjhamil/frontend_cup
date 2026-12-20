@@ -138,7 +138,7 @@ export default function Simulation() {
         // `status` volvería a 'idle' y esta misma pantalla mostraría de
         // nuevo el formulario de "Configurar examen" en vez del aviso de
         // guardado offline. El reset queda para cuando el alumno confirme
-        // "Ir al Dashboard".
+        // "Ir al inicio".
         await queuePendingAttempt(payload);
         await clearPersistedSimulation();
         setWasQueuedOffline(true);
@@ -232,7 +232,7 @@ export default function Simulation() {
       <div className="flex min-h-full items-center justify-center bg-background p-4">
         <p
           role="status"
-          className="inline-flex items-center gap-2 rounded-2xl border border-border bg-card px-5 py-4 text-sm font-semibold text-muted-foreground shadow-card"
+          className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground"
         >
           <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" />
           Restaurando simulacro…
@@ -624,15 +624,15 @@ export default function Simulation() {
 
   return (
     <div className="min-h-full bg-background pb-12">
-      <header className="sticky top-0 z-20 border-b border-border bg-card/90 backdrop-blur-md">
+      <header className="sticky top-0 z-20 border-b border-border bg-card">
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0">
-            <p className="truncate text-xs font-semibold text-muted-foreground">{examTitle}</p>
+            <p className="truncate text-xs font-medium text-muted-foreground">{examTitle}</p>
             <p
               role="timer"
               aria-live="off"
               className={cn(
-                'font-display text-3xl font-extrabold leading-none tabular-nums',
+                'text-2xl font-semibold leading-none tracking-tight tabular-nums',
                 isLowTime ? 'text-danger' : 'text-foreground',
               )}
             >
@@ -646,13 +646,13 @@ export default function Simulation() {
           <button
             type="button"
             onClick={() => setIsConfirmingFinish(true)}
-            className="min-h-11 shrink-0 rounded-2xl bg-primary px-4 text-sm font-bold text-primary-foreground transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
+            className="h-10 shrink-0 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             Finalizar
           </button>
         </div>
 
-        <div className="h-1.5 bg-muted">
+        <div className="h-1 bg-muted">
           <div
             className="h-full rounded-r-full bg-signal transition-all"
             style={{ width: `${(answeredCount / questions.length) * 100}%` }}
@@ -663,9 +663,9 @@ export default function Simulation() {
       <main className="mx-auto max-w-2xl space-y-4 px-4 pt-5">
         <Card className="p-5 sm:p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <span className="font-display text-sm font-bold text-foreground">
+            <span className="text-sm font-semibold text-foreground">
               Pregunta {safeIndex + 1}
-              <span className="font-sans font-medium text-muted-foreground">
+              <span className="font-normal text-muted-foreground">
                 {' '}de {questions.length}
               </span>
             </span>
@@ -687,7 +687,7 @@ export default function Simulation() {
             <img
               src={question.imageUrl}
               alt=""
-              className="mt-4 max-h-64 w-auto rounded-2xl border border-border"
+              className="mt-4 max-h-64 w-auto rounded-lg border border-border"
             />
           )}
 
@@ -701,10 +701,10 @@ export default function Simulation() {
                 <label
                   key={option.key}
                   className={cn(
-                    'flex min-h-14 cursor-pointer items-start gap-3 rounded-2xl border-2 p-3.5 transition-colors duration-150 focus-within:ring-4 focus-within:ring-ring/30',
+                    'flex min-h-14 cursor-pointer items-start gap-3 rounded-lg border p-3.5 transition-colors focus-within:ring-2 focus-within:ring-ring/30',
                     isChecked
                       ? 'border-primary bg-primary-soft'
-                      : 'border-border bg-card hover:border-secondary hover:bg-muted/50',
+                      : 'border-border bg-card hover:bg-muted/60',
                   )}
                 >
                   <input
@@ -718,7 +718,7 @@ export default function Simulation() {
                   <span
                     aria-hidden="true"
                     className={cn(
-                      'flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-display text-xs font-bold',
+                      'flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold',
                       isChecked
                         ? 'bg-primary text-primary-foreground'
                         : 'bg-muted text-foreground',
@@ -740,7 +740,7 @@ export default function Simulation() {
             type="button"
             onClick={() => setCurrentIndex(Math.max(safeIndex - 1, 0))}
             disabled={safeIndex === 0}
-            className="min-h-12 flex-1 rounded-2xl border-2 border-border bg-card px-4 text-sm font-bold text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-40"
+            className="h-11 flex-1 rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Anterior
           </button>
@@ -748,7 +748,7 @@ export default function Simulation() {
             type="button"
             onClick={() => setCurrentIndex(Math.min(safeIndex + 1, questions.length - 1))}
             disabled={safeIndex === questions.length - 1}
-            className="min-h-12 flex-1 rounded-2xl bg-primary px-4 text-sm font-bold text-primary-foreground transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-40"
+            className="h-11 flex-1 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Siguiente
           </button>
@@ -756,11 +756,11 @@ export default function Simulation() {
 
         <nav
           aria-label="Mapa de preguntas"
-          className="space-y-3 rounded-3xl border border-border bg-card p-4 shadow-card"
+          className="space-y-3 rounded-xl border border-border bg-card p-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-sm font-bold text-foreground">Mapa de preguntas</h2>
-            <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-muted-foreground">
+            <h2 className="text-sm font-semibold text-foreground">Mapa de preguntas</h2>
+            <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
                 <span aria-hidden="true" className="h-2.5 w-2.5 rounded-sm bg-primary" />
                 Respondida
@@ -768,7 +768,7 @@ export default function Simulation() {
               <span className="inline-flex items-center gap-1.5">
                 <span
                   aria-hidden="true"
-                  className="h-2.5 w-2.5 rounded-sm border-2 border-signal bg-card"
+                  className="h-2.5 w-2.5 rounded-sm border border-signal bg-card"
                 />
                 Actual
               </span>
@@ -795,11 +795,11 @@ export default function Simulation() {
                   aria-label={`Ir a la pregunta ${index + 1}${isAnswered ? ' (respondida)' : ''}`}
                   aria-current={isCurrent ? 'true' : undefined}
                   className={cn(
-                    'h-11 rounded-xl border-2 text-sm font-bold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40',
+                    'h-10 rounded-lg border text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
                     isAnswered
                       ? 'border-primary bg-primary text-primary-foreground'
                       : 'border-border bg-background text-muted-foreground hover:bg-muted',
-                    isCurrent && 'ring-2 ring-signal ring-offset-2 ring-offset-card',
+                    isCurrent && 'ring-2 ring-signal ring-offset-2 ring-offset-background',
                   )}
                 >
                   {index + 1}
@@ -811,16 +811,16 @@ export default function Simulation() {
       </main>
 
       {isConfirmingFinish && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/60 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/50 p-4">
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="finish-simulation-title"
-            className="w-full max-w-sm rounded-3xl border border-border bg-card p-6 shadow-pop"
+            className="w-full max-w-sm rounded-xl border border-border bg-card p-5 shadow-pop"
           >
             <h2
               id="finish-simulation-title"
-              className="font-display text-xl font-bold text-foreground"
+              className="text-base font-semibold tracking-tight text-foreground"
             >
               ¿Finalizar el simulacro?
             </h2>
