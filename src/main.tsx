@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/figtree'
 import './index.css'
+// Debe ir después de index.css y coincidir con la versión de katex que usa rehype-katex.
 import 'katex/dist/katex.min.css'
 import App from './App.tsx'
 import { hydrateSimulation, startSimulationPersistence } from './lib/simulationPersistence'

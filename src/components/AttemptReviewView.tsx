@@ -136,7 +136,7 @@ function ReviewCard({
         </Badge>
       </div>
 
-      <MarkdownRenderer content={question.statementMd} className="text-foreground" />
+      <MarkdownRenderer content={question.statementMd} className="markdown-math text-foreground" />
 
       <div className="grid gap-2.5 sm:grid-cols-2">
         <AnswerRow
@@ -158,7 +158,7 @@ function ReviewCard({
           {item.explanationMd && (
             <div>
               <p className="mb-1 text-xs font-semibold text-muted-foreground">Explicación</p>
-              <MarkdownRenderer content={item.explanationMd} />
+              <MarkdownRenderer content={item.explanationMd} className="markdown-math" />
             </div>
           )}
 
@@ -167,7 +167,7 @@ function ReviewCard({
               <p className="mb-1 text-xs font-semibold text-muted-foreground">
                 Procedimiento paso a paso
               </p>
-              <MarkdownRenderer content={item.procedureMd} />
+              <MarkdownRenderer content={item.procedureMd} className="markdown-math" />
             </div>
           )}
         </div>

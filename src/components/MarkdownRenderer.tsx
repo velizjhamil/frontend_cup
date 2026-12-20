@@ -35,6 +35,52 @@ const inlineComponents: Components = {
 };
 
 /**
+ * Matemática en línea `$...$` (excluye bloques `$$...$$`).
+ */
+const INLINE_MATH_PATTERN = /(?<!\$)\$(?!\$)([^$\n]+?)\$(?!\$)/g;
+const FRACTION_PATTERN = /\\frac\b/;
+
+function withDisplayStyle(expression: string): string {
+  const trimmed = expression.trim();
+  return /\\displaystyle\b/.test(trimmed) ? trimmed : '\\displaystyle ' + trimmed;
+}
+
+/**
+ * Enunciados y explicaciones: las ecuaciones principales con fracción
+ * (`$...$` con `\\frac` y `=`) se promueven a bloque centrado; cualquier
+ * otra fracción en línea se fuerza a `\\displaystyle` para que no se aplaste.
+ */
+function prepareBlockMath(content: string): string {
+  const normalized = content.replace(/^[ \t]*\$\$([^\n$]+?)\$\$[ \t]*$/gm, (_match, expression: string) => {
+    return '$$\n' + expression.trim() + '\n$$';
+  });
+
+  return normalized
+    .split('\n')
+    .map((line) => {
+      // En listas, citas, tablas o títulos no se rompe la estructura markdown.
+      const isStructural = /^\s*(?:[-*+]\s|\d+[.)]\s|#{1,6}\s|\||>)/.test(line);
+      return line.replace(INLINE_MATH_PATTERN, (match: string, expression: string) => {
+        if (!FRACTION_PATTERN.test(expression)) return match;
+        if (!isStructural && expression.includes('=')) {
+          return '\n\n$$\n' + expression.trim() + '\n$$\n\n';
+        }
+        return '$' + withDisplayStyle(expression) + '$';
+      });
+    })
+    .join('\n');
+}
+
+/** Opciones de respuesta: no se puede abrir bloque dentro de un <label>. */
+function prepareInlineMath(content: string): string {
+  return content.replace(INLINE_MATH_PATTERN, (match: string, expression: string) => {
+    if (!FRACTION_PATTERN.test(expression)) return match;
+    return '$' + withDisplayStyle(expression) + '$';
+  });
+}
+
+
+/**
  * Renderiza el contenido de las preguntas: Markdown + matemáticas del CUP.
  *
  * No se habilita `rehype-raw`, así que el HTML embebido en el banco se ignora
@@ -48,24 +94,27 @@ export function MarkdownRenderer({
   if (content.trim() === '') return null;
 
   if (variant === 'inline') {
+    const preparedInline = prepareInlineMath(content);
     return (
-      <span className={className}>
+      <span className={`markdown-inline ${className}`.trim()}>
         <ReactMarkdown
           remarkPlugins={remarkPlugins}
           rehypePlugins={rehypePlugins}
           components={inlineComponents}
           skipHtml
         >
-          {content}
+          {preparedInline}
         </ReactMarkdown>
       </span>
     );
   }
 
+  const preparedBlock = prepareBlockMath(content);
+
   return (
     <div className={`markdown-body ${className}`.trim()}>
       <ReactMarkdown remarkPlugins={remarkPlugins} rehypePlugins={rehypePlugins} skipHtml>
-        {content}
+        {preparedBlock}
       </ReactMarkdown>
     </div>
   );

@@ -219,7 +219,17 @@
 
 .markdown-body p,
 .markdown-body li {
-  line-height: 1.7;
+  line-height: 1.8;
+}
+
+/* Fracciones y exponentes en línea necesitan más aire vertical para no
+ * pisar el renglón vecino, sobre todo en móvil. */
+.markdown-body p:has(.katex),
+.markdown-body li:has(.katex),
+.markdown-body.markdown-math p,
+.markdown-body.markdown-math li,
+.markdown-inline:has(.katex) {
+  line-height: 2.1;
 }
 
 .markdown-body ul,
@@ -233,6 +243,14 @@
 
 .markdown-body ol {
   list-style: decimal;
+}
+
+.markdown-body ol > li {
+  margin-bottom: 0.75rem;
+}
+
+.markdown-body ol > li:last-child {
+  margin-bottom: 0;
 }
 
 .markdown-body strong {
@@ -273,11 +291,32 @@
   border-radius: 0.75rem;
 }
 
-/* Fórmulas en bloque: el contenedor scrollea en pantallas angostas. */
-.markdown-body .katex-display {
+/*
+ * Fórmulas KaTeX:
+ * - katex.min.css debe importarse después de este archivo (ver src/main.tsx)
+ *   y corresponder a la misma versión con la que renderiza rehype-katex.
+ * - No se toca el line-height interno de los hijos de .katex: el contenedor
+ *   conserva su line-height 1.2 y el párrafo padre aporta el aire vertical.
+ */
+.katex.katex {
+  font-size: 1.05em;
+  line-height: 1.2;
+  vertical-align: middle;
+}
+
+/* Fórmulas en bloque: centradas y con scroll horizontal en pantallas angostas. */
+.katex-display {
+  display: block;
+  margin: 1rem 0;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.25rem 0;
+  padding: 0.5rem 0;
+  text-align: center;
+  -webkit-overflow-scrolling: touch;
+}
+
+.katex-display > .katex {
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {

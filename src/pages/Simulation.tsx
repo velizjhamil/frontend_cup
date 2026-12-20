@@ -16,7 +16,6 @@ import {
   OFFICIAL_EXAM_SIZE,
   PRACTICE_SECONDS_PER_QUESTION,
   SUBJECT_CATALOG,
-  type ExamDifficulty,
   type PracticeCount,
   type SubjectCode,
 } from '../lib/examGenerator';
@@ -45,12 +44,6 @@ function formatDurationText(totalSeconds: number): string {
 }
 
 const PRACTICE_COUNTS: readonly PracticeCount[] = [5, 10, 15];
-const DIFFICULTY_OPTIONS: ReadonlyArray<{ value: '' | ExamDifficulty; label: string }> = [
-  { value: '', label: 'Todas' },
-  { value: 'easy', label: 'Fácil' },
-  { value: 'medium', label: 'Media' },
-  { value: 'hard', label: 'Difícil' },
-];
 
 /**
  * Pantalla 5 de docs/PRODUCT.md: rendir el simulacro.
@@ -85,9 +78,9 @@ export default function Simulation() {
   const [selectedMode, setSelectedMode] = useState<'official' | 'practice'>(initialMode);
   const [selectedSubject, setSelectedSubject] = useState<SubjectCode>('matematicas');
   const [selectedCount, setSelectedCount] = useState<PracticeCount>(10);
-  const [selectedDifficulty, setSelectedDifficulty] = useState<'' | ExamDifficulty>('');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isConfirmingFinish, setIsConfirmingFinish] = useState(false);
+  const [isConfirmingAbandon, setIsConfirmingAbandon] = useState(false);
   const [isSubmittingResult, setIsSubmittingResult] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [wasQueuedOffline, setWasQueuedOffline] = useState(false);
@@ -182,7 +175,6 @@ export default function Simulation() {
 
   const matchingPracticeCount = filterPracticeBank(bank, {
     subject: selectedSubject,
-    difficulty: selectedDifficulty || undefined,
   }).length;
   const practiceDurationSeconds = selectedCount * PRACTICE_SECONDS_PER_QUESTION;
 
@@ -194,6 +186,7 @@ export default function Simulation() {
 
     setCurrentIndex(0);
     setIsConfirmingFinish(false);
+    setIsConfirmingAbandon(false);
   };
 
   const handleStartPractice = () => {
@@ -205,7 +198,6 @@ export default function Simulation() {
         mode: 'practice',
         subject: selectedSubject,
         count: selectedCount,
-        difficulty: selectedDifficulty || undefined,
         durationSeconds: practiceDurationSeconds,
       })
     ) {
@@ -214,6 +206,7 @@ export default function Simulation() {
 
     setCurrentIndex(0);
     setIsConfirmingFinish(false);
+    setIsConfirmingAbandon(false);
   };
 
   const handleRestart = async () => {
@@ -221,8 +214,24 @@ export default function Simulation() {
     resetSimulation();
     setCurrentIndex(0);
     setIsConfirmingFinish(false);
+    setIsConfirmingAbandon(false);
     setSubmitError(null);
     hasSubmittedRef.current = false;
+  };
+
+  // Abandono explícito: descarta el intento en curso y vuelve al inicio.
+  // El reset va antes de navegar para que el blocker de AppLayout no muestre
+  // su confirmación de "simulacro en curso" cuando el estado ya es 'idle'.
+  const handleAbandon = async () => {
+    setIsConfirmingAbandon(false);
+    setIsConfirmingFinish(false);
+    await clearPersistedSimulation();
+    resetSimulation();
+    setCurrentIndex(0);
+    setSubmitError(null);
+    setWasQueuedOffline(false);
+    hasSubmittedRef.current = false;
+    window.setTimeout(() => navigate('/dashboard', { replace: true }), 0);
   };
 
   // Antes de hidratar no se sabe si hay un simulacro guardado: mostrar la
@@ -431,37 +440,9 @@ export default function Simulation() {
                 </p>
               </div>
 
-              <div>
-                <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Dificultad <span className="font-normal normal-case">(opcional)</span>
-                </span>
-                <div className="grid grid-cols-4 gap-2" role="group" aria-label="Dificultad">
-                  {DIFFICULTY_OPTIONS.map((opt) => {
-                    const active = selectedDifficulty === opt.value;
-                    return (
-                      <button
-                        key={opt.value || 'all'}
-                        type="button"
-                        onClick={() => setSelectedDifficulty(opt.value)}
-                        aria-pressed={active}
-                        className={cn(
-                          'h-10 whitespace-nowrap rounded-lg border px-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:text-sm',
-                          active
-                            ? 'border-primary bg-primary-soft text-primary'
-                            : 'border-border bg-card text-foreground hover:bg-muted',
-                        )}
-                      >
-                        {opt.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
               {!isBankLoading && bank.length > 0 && matchingPracticeCount === 0 && (
                 <Alert tone="warning">
-                  No hay preguntas de {selectedSubjectName} con esa dificultad en tu banco local.
-                  Probá con "Todas".
+                  No hay preguntas de {selectedSubjectName} en tu banco local.
                 </Alert>
               )}
 
@@ -469,8 +450,8 @@ export default function Simulation() {
                 matchingPracticeCount > 0 &&
                 matchingPracticeCount < selectedCount && (
                   <Alert tone="info">
-                    Hay {matchingPracticeCount} preguntas disponibles con ese filtro (en vez de{' '}
-                    {selectedCount}).
+                    Hay {matchingPracticeCount} preguntas disponibles de {selectedSubjectName} (en
+                    vez de {selectedCount}).
                   </Alert>
                 )}
 
@@ -645,10 +626,10 @@ export default function Simulation() {
 
           <button
             type="button"
-            onClick={() => setIsConfirmingFinish(true)}
-            className="h-10 shrink-0 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            onClick={() => setIsConfirmingAbandon(true)}
+            className="h-10 shrink-0 rounded-lg border border-border bg-card px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           >
-            Finalizar
+            Abandonar
           </button>
         </div>
 
@@ -680,7 +661,7 @@ export default function Simulation() {
 
           <MarkdownRenderer
             content={question.statementMd}
-            className="text-base text-foreground sm:text-[1.05rem]"
+            className="markdown-math text-base text-foreground sm:text-[1.05rem]"
           />
 
           {question.imageUrl && (
@@ -726,7 +707,7 @@ export default function Simulation() {
                   >
                     {option.key}
                   </span>
-                  <span className="min-w-0 flex-1 break-words text-base leading-relaxed text-foreground sm:text-[0.95rem]">
+                  <span className="min-w-0 flex-1 break-words py-0.5 text-base leading-loose text-foreground sm:text-[0.95rem]">
                     <MarkdownRenderer content={option.text} variant="inline" />
                   </span>
                 </label>
@@ -744,14 +725,23 @@ export default function Simulation() {
           >
             Anterior
           </button>
-          <button
-            type="button"
-            onClick={() => setCurrentIndex(Math.min(safeIndex + 1, questions.length - 1))}
-            disabled={safeIndex === questions.length - 1}
-            className="h-11 flex-1 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            Siguiente
-          </button>
+          {safeIndex === questions.length - 1 ? (
+            <button
+              type="button"
+              onClick={() => setIsConfirmingFinish(true)}
+              className="h-11 flex-1 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            >
+              Finalizar
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setCurrentIndex(Math.min(safeIndex + 1, questions.length - 1))}
+              className="h-11 flex-1 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            >
+              Siguiente
+            </button>
+          )}
         </div>
 
         <nav
@@ -809,6 +799,49 @@ export default function Simulation() {
           </div>
         </nav>
       </main>
+
+      {isConfirmingAbandon && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/50 p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="abandon-simulation-title"
+            aria-describedby="abandon-simulation-description"
+            className="w-full max-w-sm rounded-xl border border-border bg-card p-5 shadow-pop"
+          >
+            <h2
+              id="abandon-simulation-title"
+              className="text-base font-semibold tracking-tight text-foreground"
+            >
+              ¿Abandonar el simulacro?
+            </h2>
+            <p
+              id="abandon-simulation-description"
+              className="mt-2 text-sm leading-relaxed text-muted-foreground"
+            >
+              Se descartarán tus respuestas y este intento no se va a calificar ni a guardar en tu
+              historial.
+            </p>
+
+            <div className="mt-5 space-y-2">
+              <Button
+                type="button"
+                autoFocus
+                onClick={() => setIsConfirmingAbandon(false)}
+              >
+                Seguir rindiendo
+              </Button>
+              <button
+                type="button"
+                onClick={() => void handleAbandon()}
+                className="h-11 w-full rounded-lg border border-border bg-card px-4 text-sm font-medium text-danger-strong transition-colors hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              >
+                Abandonar simulacro
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {isConfirmingFinish && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/50 p-4">

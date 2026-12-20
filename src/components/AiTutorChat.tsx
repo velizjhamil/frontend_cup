@@ -165,7 +165,7 @@ export function AiTutorChat(props: AiTutorChatProps) {
                 {msg.role === 'user' ? (
                   <p className="leading-relaxed">{msg.content}</p>
                 ) : (
-                  <MarkdownRenderer content={msg.content} />
+                  <MarkdownRenderer content={msg.content} className="markdown-math" />
                 )}
               </div>
             ))}
@@ -174,7 +174,7 @@ export function AiTutorChat(props: AiTutorChatProps) {
               <div className="mr-2 rounded-lg border border-border bg-card px-3.5 py-2.5 text-sm text-card-foreground">
                 {streamingContent ? (
                   <div>
-                    <MarkdownRenderer content={streamingContent} />
+                    <MarkdownRenderer content={streamingContent} className="markdown-math" />
                     <span className="ml-1 inline-block h-4 w-2 animate-pulse rounded-sm bg-signal align-middle" />
                   </div>
                 ) : (
