@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from 'react';
+import { WifiOff } from 'lucide-react';
+import { cn } from '../lib/cn';
 
 function subscribe(onChange: () => void): () => void {
   window.addEventListener('online', onChange);
@@ -39,8 +41,12 @@ export function NetworkStatus({ variant = 'overlay' }: NetworkStatusProps) {
     <div
       role="status"
       aria-live="polite"
-      className={`${position} bg-amber-500 px-4 py-2 text-center text-sm font-semibold text-white shadow-md`}
+      className={cn(
+        position,
+        'flex items-center justify-center gap-2 bg-warning px-4 py-2 text-center text-sm font-bold text-warning-foreground shadow-sm',
+      )}
     >
+      <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />
       Estás sin conexión. Los simulacros se guardarán localmente.
     </div>
   );

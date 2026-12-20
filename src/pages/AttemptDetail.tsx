@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { CircleAlert, Loader2, LogIn } from 'lucide-react';
 import { getAttemptById } from '../api/client';
 import { AttemptReviewView } from '../components/AttemptReviewView';
 import { Button } from '../components/Button';
+import { EmptyState } from '../components/EmptyState';
 import { getSessionUser, useSession } from '../lib/auth-client';
+import { buttonStyles } from '../lib/buttonStyles';
 import type { AttemptResultData } from '../types/attempt';
 
 function formatHeaderDate(isoString: string): string {
@@ -52,29 +55,35 @@ export default function AttemptDetail() {
   }, [id, user]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- comportamiento existente
     void loadDetail();
   }, [loadDetail]);
 
   if (!user) {
     return (
-      <div className="min-h-full bg-background flex flex-col items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-6 text-center space-y-4">
-          <h1 className="text-xl font-bold text-slate-900">Detalle disponible con tu cuenta</h1>
-          <p className="text-sm text-slate-600">
-            Iniciá sesión para revisar tus intentos históricos y repasar tus errores.
-          </p>
-          <Button type="button" onClick={() => navigate('/login')}>
-            Iniciar sesión
-          </Button>
-        </div>
+      <div className="flex min-h-full items-center justify-center bg-background p-4 py-10">
+        <EmptyState
+          icon={LogIn}
+          title="Detalle disponible con tu cuenta"
+          description="Iniciá sesión para revisar tus intentos históricos y repasar tus errores."
+          action={
+            <Button type="button" onClick={() => navigate('/login')}>
+              Iniciar sesión
+            </Button>
+          }
+        />
       </div>
     );
   }
 
   if (isLoading) {
     return (
-      <div className="min-h-full bg-background flex items-center justify-center p-4">
-        <p className="text-sm text-slate-600 bg-white rounded-xl shadow px-5 py-4">
+      <div className="flex min-h-full items-center justify-center bg-background p-4 py-10">
+        <p
+          role="status"
+          className="inline-flex items-center gap-2 rounded-2xl border border-border bg-card px-5 py-4 text-sm font-semibold text-muted-foreground shadow-card"
+        >
+          <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" />
           Cargando revisión del simulacro…
         </p>
       </div>
@@ -83,25 +92,25 @@ export default function AttemptDetail() {
 
   if (error || !detail) {
     return (
-      <div className="min-h-full bg-background flex flex-col items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-6 text-center space-y-4">
-          <h1 className="text-xl font-bold text-slate-900">No pudimos abrir este intento</h1>
-          <p className="text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-3">
-            {error ?? 'Intento no encontrado.'}
-          </p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            <Button type="button" onClick={() => void loadDetail()}>
-              Reintentar
-            </Button>
-            <button
-              type="button"
-              onClick={() => navigate('/history')}
-              className="w-full bg-white border border-slate-300 text-slate-700 font-semibold py-3 px-4 rounded-xl transition-colors duration-200 hover:bg-slate-50"
-            >
-              Volver al historial
-            </button>
-          </div>
-        </div>
+      <div className="flex min-h-full items-center justify-center bg-background p-4 py-10">
+        <EmptyState
+          icon={CircleAlert}
+          title="No pudimos abrir este intento"
+          description={error ?? 'Intento no encontrado.'}
+          action={
+            <div className="grid gap-2 sm:grid-cols-2">
+              <Button type="button" onClick={() => void loadDetail()}>
+                Reintentar
+              </Button>
+              <Link
+                to="/history"
+                className={buttonStyles({ variant: 'outline', className: 'min-h-12' })}
+              >
+                Volver al historial
+              </Link>
+            </div>
+          }
+        />
       </div>
     );
   }
@@ -113,7 +122,7 @@ export default function AttemptDetail() {
       secondaryAction={
         <Link
           to="/history"
-          className="block text-center w-full bg-white border border-slate-300 text-slate-700 font-semibold py-3 px-4 rounded-xl transition-colors duration-200 hover:bg-slate-50"
+          className={buttonStyles({ variant: 'outline', className: 'min-h-12' })}
         >
           Volver al historial
         </Link>

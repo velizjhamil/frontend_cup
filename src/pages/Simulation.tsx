@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, BookOpen, CheckCircle2, CircleAlert, Clock, CloudOff, ListChecks, Loader2 } from 'lucide-react';
 import { submitAttempt } from '../api/client';
+import { Alert } from '../components/Alert';
+import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
+import { Card } from '../components/Card';
+import { SubjectChip, SubjectIcon } from '../components/SubjectChip';
 import {
   filterPracticeBank,
   getSubjectLabel,
   getSubjectNameByCode,
+  inferSubjectCode,
   OFFICIAL_EXAM_MINUTES,
   OFFICIAL_EXAM_SIZE,
   PRACTICE_SECONDS_PER_QUESTION,
@@ -14,6 +20,8 @@ import {
   type PracticeCount,
   type SubjectCode,
 } from '../lib/examGenerator';
+import { buttonStyles } from '../lib/buttonStyles';
+import { cn } from '../lib/cn';
 import { db } from '../lib/db';
 import { queuePendingAttempt } from '../lib/offlineSync';
 import { clearPersistedSimulation } from '../lib/simulationPersistence';
@@ -38,7 +46,7 @@ function formatDurationText(totalSeconds: number): string {
 
 const PRACTICE_COUNTS: readonly PracticeCount[] = [5, 10, 15];
 const DIFFICULTY_OPTIONS: ReadonlyArray<{ value: '' | ExamDifficulty; label: string }> = [
-  { value: '', label: 'Todas las dificultades' },
+  { value: '', label: 'Todas' },
   { value: 'easy', label: 'Fácil' },
   { value: 'medium', label: 'Media' },
   { value: 'hard', label: 'Difícil' },
@@ -221,8 +229,14 @@ export default function Simulation() {
   // pantalla de inicio acá haría parpadear "Iniciar" sobre un examen en curso.
   if (!isHydrated) {
     return (
-      <div className="min-h-full bg-background flex items-center justify-center p-4">
-        <p className="text-sm text-slate-600">Restaurando simulacro…</p>
+      <div className="flex min-h-full items-center justify-center bg-background p-4">
+        <p
+          role="status"
+          className="inline-flex items-center gap-2 rounded-2xl border border-border bg-card px-5 py-4 text-sm font-semibold text-muted-foreground shadow-card"
+        >
+          <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" />
+          Restaurando simulacro…
+        </p>
       </div>
     );
   }
@@ -231,215 +245,320 @@ export default function Simulation() {
     const selectedSubjectName = getSubjectNameByCode(selectedSubject);
 
     return (
-      <div className="min-h-full bg-background flex flex-col items-center justify-center p-4">
-        <div className="max-w-lg w-full bg-white rounded-2xl shadow-xl overflow-hidden">
-          <div className="bg-primary p-6 text-center">
-            <h1 className="text-2xl font-bold text-white">Configurar examen</h1>
-            <p className="text-primary-foreground/80 text-sm mt-1">
-              Elegí el Simulacro Oficial o una Práctica Personalizada
+      <div className="min-h-full bg-background">
+        <div className="mx-auto w-full max-w-xl px-4 py-8 sm:px-6 sm:py-12">
+          <header>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-[28px]">
+              Configurar examen
+            </h1>
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              Elegí el Simulacro Oficial o una práctica personalizada.
             </p>
+          </header>
+
+          <div
+            className="mt-6 grid grid-cols-2 gap-1 rounded-lg border border-border bg-muted p-1"
+            role="group"
+            aria-label="Tipo de examen"
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedMode('official')}
+              aria-pressed={selectedMode === 'official'}
+              className={cn(
+                'h-10 whitespace-nowrap rounded-md border px-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+                selectedMode === 'official'
+                  ? 'border-border bg-card text-foreground'
+                  : 'border-transparent text-muted-foreground hover:text-foreground',
+              )}
+            >
+              Oficial
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedMode('practice')}
+              aria-pressed={selectedMode === 'practice'}
+              className={cn(
+                'h-10 whitespace-nowrap rounded-md border px-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+                selectedMode === 'practice'
+                  ? 'border-border bg-card text-foreground'
+                  : 'border-transparent text-muted-foreground hover:text-foreground',
+              )}
+            >
+              Personalizada
+            </button>
           </div>
 
-          <div className="p-6 space-y-5">
-            <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
-              <button
-                type="button"
-                onClick={() => setSelectedMode('official')}
-                className={`rounded-lg py-2 px-3 text-sm font-semibold transition-colors duration-200 ${
-                  selectedMode === 'official'
-                    ? 'bg-white text-primary shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Simulacro Oficial
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedMode('practice')}
-                className={`rounded-lg py-2 px-3 text-sm font-semibold transition-colors duration-200 ${
-                  selectedMode === 'practice'
-                    ? 'bg-white text-primary shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Práctica Personalizada
-              </button>
-            </div>
+          {isBankLoading && (
+            <p className="mt-6 text-sm text-muted-foreground">Leyendo el banco guardado…</p>
+          )}
 
-            {isBankLoading && <p className="text-sm text-slate-600">Leyendo el banco guardado…</p>}
+          {!isBankLoading && bank.length === 0 && (
+            <Alert tone="danger" role="alert" className="mt-6">
+              No hay preguntas en este dispositivo. Descargá el banco desde el inicio antes de
+              empezar.
+            </Alert>
+          )}
 
-            {!isBankLoading && bank.length === 0 && (
-              <p className="text-sm text-red-800 bg-red-50 border border-red-200 rounded-lg p-3">
-                No hay preguntas en este dispositivo. Descargá el banco desde el dashboard antes de
-                empezar.
-              </p>
-            )}
-
-            {selectedMode === 'official' ? (
-              <div className="space-y-4">
-                <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 text-sm text-slate-700">
-                  <p className="font-semibold text-slate-900">Simulacro Oficial CUP · FICCT</p>
-                  <ul className="space-y-1 text-slate-600">
-                    <li>• {OFFICIAL_EXAM_SIZE} preguntas (10 por materia)</li>
-                    <li>• Ordenadas por bloques de materia (Matemáticas, Física, Computación, Inglés)</li>
-                    <li>• {OFFICIAL_EXAM_MINUTES} minutos (1 hora) sin pausa</li>
-                  </ul>
-                </div>
-
-                {!isBankLoading && shortBank && (
-                  <p className="text-sm text-slate-700 bg-slate-50 border border-slate-200 rounded-lg p-3">
-                    El banco guardado tiene {bank.length} preguntas, así que el simulacro tendrá{' '}
-                    {Math.min(bank.length, OFFICIAL_EXAM_SIZE)} y no {OFFICIAL_EXAM_SIZE}.
-                  </p>
-                )}
-
-                <Button
-                  type="button"
-                  onClick={handleStartOfficial}
-                  disabled={isBankLoading || bank.length === 0}
-                >
-                  Iniciar Simulacro Oficial
-                </Button>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                <label className="block">
-                  <span className="text-sm font-medium text-slate-700">Materia</span>
-                  <select
-                    value={selectedSubject}
-                    onChange={(event) => setSelectedSubject(event.target.value as SubjectCode)}
-                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-primary focus:ring-4 focus:ring-secondary/50"
-                  >
-                    {SUBJECT_CATALOG.map((subject) => (
-                      <option key={subject.code} value={subject.code}>
-                        {subject.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <div>
-                  <span className="text-sm font-medium text-slate-700 block mb-1.5">
-                    Cantidad de preguntas
-                  </span>
-                  <div className="grid grid-cols-3 gap-2">
-                    {PRACTICE_COUNTS.map((count) => {
-                      const active = selectedCount === count;
-                      return (
-                        <button
-                          key={count}
-                          type="button"
-                          onClick={() => setSelectedCount(count)}
-                          className={`rounded-xl border py-2.5 px-3 text-sm font-semibold transition-colors duration-200 ${
-                            active
-                              ? 'border-primary bg-muted text-primary'
-                              : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-                          }`}
-                        >
-                          {count} preg
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <p className="text-xs text-slate-500 mt-1.5">
-                    Tiempo estimado: {formatDurationText(practiceDurationSeconds)} (1.5 min por
-                    pregunta)
-                  </p>
-                </div>
-
-                <label className="block">
-                  <span className="text-sm font-medium text-slate-700">
-                    Dificultad (opcional)
-                  </span>
-                  <select
-                    value={selectedDifficulty}
-                    onChange={(event) =>
-                      setSelectedDifficulty(event.target.value as '' | ExamDifficulty)
-                    }
-                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-primary focus:ring-4 focus:ring-secondary/50"
-                  >
-                    {DIFFICULTY_OPTIONS.map((opt) => (
-                      <option key={opt.label} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                {!isBankLoading && bank.length > 0 && matchingPracticeCount === 0 && (
-                  <p className="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-3">
-                    No hay preguntas de {selectedSubjectName} con esa dificultad en tu banco local.
-                    Probá con "Todas las dificultades".
-                  </p>
-                )}
-
-                {!isBankLoading &&
-                  matchingPracticeCount > 0 &&
-                  matchingPracticeCount < selectedCount && (
-                    <p className="text-sm text-slate-700 bg-slate-50 border border-slate-200 rounded-lg p-3">
-                      Hay {matchingPracticeCount} preguntas disponibles con ese filtro (en vez de{' '}
-                      {selectedCount}).
+          {selectedMode === 'official' ? (
+            <div className="mt-6 space-y-5">
+              <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+                <li className="flex items-start gap-3 px-4 py-3.5">
+                  <ListChecks
+                    className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-foreground">
+                      {OFFICIAL_EXAM_SIZE} preguntas
                     </p>
-                  )}
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      10 por materia, ordenadas por bloques
+                    </p>
+                  </div>
+                </li>
+                <li className="flex items-start gap-3 px-4 py-3.5">
+                  <BookOpen
+                    className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-foreground">4 materias</p>
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      Matemáticas, Física, Computación e Inglés
+                    </p>
+                  </div>
+                </li>
+                <li className="flex items-start gap-3 px-4 py-3.5">
+                  <Clock
+                    className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-foreground">
+                      {OFFICIAL_EXAM_MINUTES} minutos
+                    </p>
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      Sin pausa, como en el examen oficial
+                    </p>
+                  </div>
+                </li>
+              </ul>
 
-                <Button
-                  type="button"
-                  onClick={handleStartPractice}
-                  disabled={isBankLoading || matchingPracticeCount === 0}
-                >
-                  Iniciar Práctica de {selectedSubjectName}
-                </Button>
+              {!isBankLoading && shortBank && (
+                <Alert tone="warning">
+                  El banco guardado tiene {bank.length} preguntas, así que el simulacro tendrá{' '}
+                  {Math.min(bank.length, OFFICIAL_EXAM_SIZE)} y no {OFFICIAL_EXAM_SIZE}.
+                </Alert>
+              )}
+
+              <Button
+                type="button"
+                size="lg"
+                onClick={handleStartOfficial}
+                disabled={isBankLoading || bank.length === 0}
+              >
+                Iniciar Simulacro Oficial
+              </Button>
+            </div>
+          ) : (
+            <div className="mt-6 space-y-6">
+              <div>
+                <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Materia
+                </span>
+                <div className="grid grid-cols-2 gap-2" role="group" aria-label="Materia">
+                  {SUBJECT_CATALOG.map((subject) => {
+                    const active = selectedSubject === subject.code;
+                    return (
+                      <button
+                        key={subject.code}
+                        type="button"
+                        onClick={() => setSelectedSubject(subject.code)}
+                        aria-pressed={active}
+                        className={cn(
+                          'flex h-11 items-center gap-2.5 rounded-lg border px-3 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+                          active
+                            ? 'border-primary bg-primary-soft text-foreground'
+                            : 'border-border bg-card text-foreground hover:bg-muted',
+                        )}
+                      >
+                        <SubjectIcon
+                          subjectCode={subject.code}
+                          subjectName={subject.name}
+                          className="h-7 w-7"
+                          iconClassName="h-3.5 w-3.5"
+                        />
+                        <span className="min-w-0 truncate">{subject.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            )}
 
-            <p className="text-xs text-center text-slate-500">
-              <Link to="/dashboard" className="hover:underline">
-                Volver al dashboard
-              </Link>
-            </p>
-          </div>
+              <div>
+                <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Cantidad de preguntas
+                </span>
+                <div
+                  className="grid grid-cols-3 gap-2"
+                  role="group"
+                  aria-label="Cantidad de preguntas"
+                >
+                  {PRACTICE_COUNTS.map((count) => {
+                    const active = selectedCount === count;
+                    return (
+                      <button
+                        key={count}
+                        type="button"
+                        onClick={() => setSelectedCount(count)}
+                        aria-pressed={active}
+                        className={cn(
+                          'h-10 whitespace-nowrap rounded-lg border px-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+                          active
+                            ? 'border-primary bg-primary-soft text-primary'
+                            : 'border-border bg-card text-foreground hover:bg-muted',
+                        )}
+                      >
+                        {count} preg
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Tiempo estimado: {formatDurationText(practiceDurationSeconds)} (1.5 min por
+                  pregunta)
+                </p>
+              </div>
+
+              <div>
+                <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Dificultad <span className="font-normal normal-case">(opcional)</span>
+                </span>
+                <div className="grid grid-cols-4 gap-2" role="group" aria-label="Dificultad">
+                  {DIFFICULTY_OPTIONS.map((opt) => {
+                    const active = selectedDifficulty === opt.value;
+                    return (
+                      <button
+                        key={opt.value || 'all'}
+                        type="button"
+                        onClick={() => setSelectedDifficulty(opt.value)}
+                        aria-pressed={active}
+                        className={cn(
+                          'h-10 whitespace-nowrap rounded-lg border px-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:text-sm',
+                          active
+                            ? 'border-primary bg-primary-soft text-primary'
+                            : 'border-border bg-card text-foreground hover:bg-muted',
+                        )}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {!isBankLoading && bank.length > 0 && matchingPracticeCount === 0 && (
+                <Alert tone="warning">
+                  No hay preguntas de {selectedSubjectName} con esa dificultad en tu banco local.
+                  Probá con "Todas".
+                </Alert>
+              )}
+
+              {!isBankLoading &&
+                matchingPracticeCount > 0 &&
+                matchingPracticeCount < selectedCount && (
+                  <Alert tone="info">
+                    Hay {matchingPracticeCount} preguntas disponibles con ese filtro (en vez de{' '}
+                    {selectedCount}).
+                  </Alert>
+                )}
+
+              <Button
+                type="button"
+                size="lg"
+                onClick={handleStartPractice}
+                disabled={isBankLoading || matchingPracticeCount === 0}
+              >
+                Iniciar Práctica de {selectedSubjectName}
+              </Button>
+            </div>
+          )}
+
+          <p className="mt-8">
+            <Link
+              to="/dashboard"
+              className="inline-flex items-center gap-1.5 rounded-md py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Volver al inicio
+            </Link>
+          </p>
         </div>
       </div>
     );
   }
 
   if (status === 'finished') {
+    const StatusIcon = wasQueuedOffline
+      ? CloudOff
+      : submitError
+        ? CircleAlert
+        : isSubmittingResult
+          ? Loader2
+          : CheckCircle2;
+
     return (
-      <div className="min-h-full bg-background flex flex-col items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden">
-          <div className="bg-primary p-6 text-center">
-            <h1 className="text-2xl font-bold text-white">Simulacro terminado</h1>
-            <p className="text-primary-foreground/80 text-sm mt-1">
-              {wasQueuedOffline
-                ? 'Guardado para enviar cuando vuelva la conexión'
-                : isSubmittingResult
-                  ? 'Calificando tu simulacro en el servidor…'
-                  : submitError
-                    ? 'No pudimos calificar tu intento'
-                    : 'Preparando tus resultados…'}
-            </p>
+      <div className="flex min-h-full items-center justify-center bg-background px-4 py-10">
+        <Card className="w-full max-w-md p-5 sm:p-6">
+          <div className="flex items-start gap-3">
+            <span
+              aria-hidden="true"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground"
+            >
+              <StatusIcon
+                className={cn(
+                  'h-[18px] w-[18px]',
+                  isSubmittingResult && !wasQueuedOffline && 'animate-spin',
+                )}
+              />
+            </span>
+            <div className="min-w-0">
+              <h1 className="text-lg font-semibold tracking-tight text-foreground">
+                Simulacro terminado
+              </h1>
+              <p className="mt-0.5 text-sm text-muted-foreground">
+                {wasQueuedOffline
+                  ? 'Guardado para enviar cuando vuelva la conexión'
+                  : isSubmittingResult
+                    ? 'Calificando tu simulacro en el servidor…'
+                    : submitError
+                      ? 'No pudimos calificar tu intento'
+                      : 'Preparando tus resultados…'}
+              </p>
+            </div>
           </div>
 
-          <div className="p-6 space-y-4">
-            <dl className="text-sm text-slate-700 bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-1">
-              <div className="flex justify-between">
-                <dt>Respondidas</dt>
-                <dd className="font-semibold">
-                  {answeredCount} de {questions.length}
-                </dd>
-              </div>
-              <div className="flex justify-between">
-                <dt>Sin responder</dt>
-                <dd className="font-semibold">{unansweredCount}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt>Tiempo usado</dt>
-                <dd className="font-semibold">{formatTime(usedSeconds)}</dd>
-              </div>
-            </dl>
+          <dl className="mt-5 divide-y divide-border overflow-hidden rounded-lg border border-border text-sm">
+            <div className="flex justify-between gap-3 px-3.5 py-2.5">
+              <dt className="text-muted-foreground">Respondidas</dt>
+              <dd className="font-medium tabular-nums">
+                {answeredCount} de {questions.length}
+              </dd>
+            </div>
+            <div className="flex justify-between gap-3 px-3.5 py-2.5">
+              <dt className="text-muted-foreground">Sin responder</dt>
+              <dd className="font-medium tabular-nums">{unansweredCount}</dd>
+            </div>
+            <div className="flex justify-between gap-3 px-3.5 py-2.5">
+              <dt className="text-muted-foreground">Tiempo usado</dt>
+              <dd className="font-medium tabular-nums">{formatTime(usedSeconds)}</dd>
+            </div>
+          </dl>
 
+          <div className="mt-4 space-y-3">
             {wasQueuedOffline && (
-              <div className="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-3 space-y-3">
+              <Alert tone="warning" className="space-y-3">
                 <p>
                   Sin conexión: tu intento se guardó en este dispositivo y se enviará
                   automáticamente cuando vuelva internet.
@@ -450,17 +569,17 @@ export default function Simulation() {
                     resetSimulation();
                     navigate('/dashboard');
                   }}
-                  className="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 px-4 rounded-xl transition-colors duration-200"
+                  className="h-10 w-full rounded-lg bg-warning px-4 text-sm font-medium text-warning-foreground transition-[filter] hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                 >
-                  Ir al Dashboard
+                  Ir al inicio
                 </button>
-              </div>
+              </Alert>
             )}
 
             {submitError && (
-              <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
+              <Alert tone="danger" role="alert">
                 {submitError}
-              </p>
+              </Alert>
             )}
 
             {submitError && (
@@ -478,21 +597,25 @@ export default function Simulation() {
                 type="button"
                 onClick={() => void handleRestart()}
                 disabled={isSubmittingResult}
-                className="w-full bg-white border border-slate-300 text-slate-700 font-semibold py-3 px-4 rounded-xl transition-colors duration-200 hover:bg-slate-50 disabled:opacity-50"
+                className={buttonStyles({ variant: 'outline' })}
               >
                 Descartar y volver a empezar
               </button>
             )}
-
-            {!wasQueuedOffline && (
-              <p className="text-xs text-center text-slate-500">
-                <Link to="/dashboard" className="hover:underline">
-                  Volver al dashboard
-                </Link>
-              </p>
-            )}
           </div>
-        </div>
+
+          {!wasQueuedOffline && (
+            <p className="mt-5">
+              <Link
+                to="/dashboard"
+                className="inline-flex items-center gap-1.5 rounded-md py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                Volver al inicio
+              </Link>
+            </p>
+          )}
+        </Card>
       </div>
     );
   }
@@ -500,23 +623,22 @@ export default function Simulation() {
   if (!question) return null;
 
   return (
-    <div className="min-h-full bg-background pb-10">
-      <header className="sticky top-0 z-10 bg-card/95 backdrop-blur border-b border-secondary/60 shadow-sm">
-        <div className="max-w-2xl mx-auto px-4 py-2.5 sm:py-3 flex items-center justify-between gap-3">
+    <div className="min-h-full bg-background pb-12">
+      <header className="sticky top-0 z-20 border-b border-border bg-card/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0">
-            <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-primary truncate">
-              {examTitle}
-            </p>
+            <p className="truncate text-xs font-semibold text-muted-foreground">{examTitle}</p>
             <p
               role="timer"
               aria-live="off"
-              className={`font-mono text-2xl sm:text-3xl font-bold tabular-nums leading-tight ${
-                isLowTime ? 'text-red-600' : 'text-primary'
-              }`}
+              className={cn(
+                'font-display text-3xl font-extrabold leading-none tabular-nums',
+                isLowTime ? 'text-danger' : 'text-foreground',
+              )}
             >
               {formatTime(timeRemaining)}
             </p>
-            <p className="text-xs text-muted-foreground">
+            <p className="mt-1 text-xs text-muted-foreground">
               Respondidas {answeredCount} de {questions.length}
             </p>
           </div>
@@ -524,47 +646,52 @@ export default function Simulation() {
           <button
             type="button"
             onClick={() => setIsConfirmingFinish(true)}
-            className="shrink-0 bg-primary hover:bg-primary-hover text-primary-foreground text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors duration-200"
+            className="min-h-11 shrink-0 rounded-2xl bg-primary px-4 text-sm font-bold text-primary-foreground transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
           >
             Finalizar
           </button>
         </div>
 
-        <div className="h-1 bg-muted">
+        <div className="h-1.5 bg-muted">
           <div
-            className="h-1 bg-primary transition-all"
+            className="h-full rounded-r-full bg-signal transition-all"
             style={{ width: `${(answeredCount / questions.length) * 100}%` }}
           />
         </div>
       </header>
 
-      <main className="max-w-2xl mx-auto px-4 pt-5 space-y-4">
-        <article className="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 mb-3">
-            <span className="font-semibold text-slate-700">
-              Pregunta {safeIndex + 1} de {questions.length}
-            </span>
-            <div className="flex items-center gap-1.5">
-              <span className="px-2 py-0.5 rounded-full bg-muted text-primary font-medium">
-                {getSubjectLabel(question)}
+      <main className="mx-auto max-w-2xl space-y-4 px-4 pt-5">
+        <Card className="p-5 sm:p-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <span className="font-display text-sm font-bold text-foreground">
+              Pregunta {safeIndex + 1}
+              <span className="font-sans font-medium text-muted-foreground">
+                {' '}de {questions.length}
               </span>
-              {question.topic && (
-                <span className="px-2 py-0.5 rounded-full bg-slate-100">{question.topic}</span>
-              )}
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <SubjectChip
+                subjectCode={inferSubjectCode(question)}
+                subjectName={getSubjectLabel(question)}
+              />
+              {question.topic && <Badge tone="neutral">{question.topic}</Badge>}
             </div>
           </div>
 
-          <MarkdownRenderer content={question.statementMd} className="text-slate-900" />
+          <MarkdownRenderer
+            content={question.statementMd}
+            className="text-base text-foreground sm:text-[1.05rem]"
+          />
 
           {question.imageUrl && (
             <img
               src={question.imageUrl}
               alt=""
-              className="mt-3 rounded-lg max-h-64 w-auto border border-slate-200"
+              className="mt-4 max-h-64 w-auto rounded-2xl border border-border"
             />
           )}
 
-          <fieldset className="mt-5 space-y-2">
+          <fieldset className="mt-5 space-y-2.5">
             <legend className="sr-only">Opciones de respuesta</legend>
 
             {question.options.map((option) => {
@@ -573,11 +700,12 @@ export default function Simulation() {
               return (
                 <label
                   key={option.key}
-                  className={`flex items-start gap-3 rounded-xl border-2 p-3.5 cursor-pointer transition-colors duration-200 ${
+                  className={cn(
+                    'flex min-h-14 cursor-pointer items-start gap-3 rounded-2xl border-2 p-3.5 transition-colors duration-150 focus-within:ring-4 focus-within:ring-ring/30',
                     isChecked
-                      ? 'border-primary bg-muted'
-                      : 'border-secondary/60 hover:border-secondary hover:bg-muted/50'
-                  }`}
+                      ? 'border-primary bg-primary-soft'
+                      : 'border-border bg-card hover:border-secondary hover:bg-muted/50',
+                  )}
                 >
                   <input
                     type="radio"
@@ -585,24 +713,34 @@ export default function Simulation() {
                     value={option.key}
                     checked={isChecked}
                     onChange={() => answerQuestion(question.id, option.key)}
-                    className="mt-1 h-4 w-4 shrink-0 accent-primary"
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-[hsl(var(--primary))]"
                   />
-                  <div className="flex-1 min-w-0 break-words text-base sm:text-sm leading-relaxed text-slate-800">
-                    <strong className="mr-2">{option.key}</strong>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-display text-xs font-bold',
+                      isChecked
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-muted text-foreground',
+                    )}
+                  >
+                    {option.key}
+                  </span>
+                  <span className="min-w-0 flex-1 break-words text-base leading-relaxed text-foreground sm:text-[0.95rem]">
                     <MarkdownRenderer content={option.text} variant="inline" />
-                  </div>
+                  </span>
                 </label>
               );
             })}
           </fieldset>
-        </article>
+        </Card>
 
         <div className="flex gap-2">
           <button
             type="button"
             onClick={() => setCurrentIndex(Math.max(safeIndex - 1, 0))}
             disabled={safeIndex === 0}
-            className="flex-1 bg-white border border-slate-300 text-slate-700 font-semibold py-3 rounded-xl transition-colors duration-200 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="min-h-12 flex-1 rounded-2xl border-2 border-border bg-card px-4 text-sm font-bold text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Anterior
           </button>
@@ -610,44 +748,83 @@ export default function Simulation() {
             type="button"
             onClick={() => setCurrentIndex(Math.min(safeIndex + 1, questions.length - 1))}
             disabled={safeIndex === questions.length - 1}
-            className="flex-1 bg-white border border-slate-300 text-slate-700 font-semibold py-3 rounded-xl transition-colors duration-200 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="min-h-12 flex-1 rounded-2xl bg-primary px-4 text-sm font-bold text-primary-foreground transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Siguiente
           </button>
         </div>
 
-        <nav aria-label="Mapa de preguntas" className="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-10 gap-1.5">
-          {questions.map((item, index) => {
-            const isAnswered = answers[item.id] !== undefined;
-            const isCurrent = index === safeIndex;
+        <nav
+          aria-label="Mapa de preguntas"
+          className="space-y-3 rounded-3xl border border-border bg-card p-4 shadow-card"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-sm font-bold text-foreground">Mapa de preguntas</h2>
+            <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <span aria-hidden="true" className="h-2.5 w-2.5 rounded-sm bg-primary" />
+                Respondida
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className="h-2.5 w-2.5 rounded-sm border-2 border-signal bg-card"
+                />
+                Actual
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className="h-2.5 w-2.5 rounded-sm border border-border bg-background"
+                />
+                Pendiente
+              </span>
+            </div>
+          </div>
 
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setCurrentIndex(index)}
-                aria-label={`Ir a la pregunta ${index + 1}${isAnswered ? ' (respondida)' : ''}`}
-                aria-current={isCurrent ? 'true' : undefined}
-                className={`h-9 rounded-lg text-xs font-semibold border transition-colors duration-200 ${
-                  isCurrent ? 'ring-2 ring-primary ring-offset-1' : ''
-                } ${
-                  isAnswered
-                    ? 'bg-primary border-primary text-primary-foreground'
-                    : 'bg-card border-secondary text-slate-600 hover:bg-muted'
-                }`}
-              >
-                {index + 1}
-              </button>
-            );
-          })}
+          <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-8 md:grid-cols-10">
+            {questions.map((item, index) => {
+              const isAnswered = answers[item.id] !== undefined;
+              const isCurrent = index === safeIndex;
+
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setCurrentIndex(index)}
+                  aria-label={`Ir a la pregunta ${index + 1}${isAnswered ? ' (respondida)' : ''}`}
+                  aria-current={isCurrent ? 'true' : undefined}
+                  className={cn(
+                    'h-11 rounded-xl border-2 text-sm font-bold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40',
+                    isAnswered
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border bg-background text-muted-foreground hover:bg-muted',
+                    isCurrent && 'ring-2 ring-signal ring-offset-2 ring-offset-card',
+                  )}
+                >
+                  {index + 1}
+                </button>
+              );
+            })}
+          </div>
         </nav>
       </main>
 
       {isConfirmingFinish && (
-        <div className="fixed inset-0 z-20 bg-slate-900/60 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl p-6 max-w-sm w-full shadow-xl">
-            <h2 className="text-lg font-bold text-slate-900">¿Finalizar el simulacro?</h2>
-            <p className="text-sm text-slate-600 mt-2">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/60 p-4 backdrop-blur-sm">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="finish-simulation-title"
+            className="w-full max-w-sm rounded-3xl border border-border bg-card p-6 shadow-pop"
+          >
+            <h2
+              id="finish-simulation-title"
+              className="font-display text-xl font-bold text-foreground"
+            >
+              ¿Finalizar el simulacro?
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               {unansweredCount === 0
                 ? 'Respondiste todas las preguntas.'
                 : `Te quedan ${unansweredCount} preguntas sin responder.`}{' '}
@@ -667,7 +844,7 @@ export default function Simulation() {
               <button
                 type="button"
                 onClick={() => setIsConfirmingFinish(false)}
-                className="w-full bg-white border border-slate-300 text-slate-700 font-semibold py-3 rounded-xl transition-colors duration-200 hover:bg-slate-50"
+                className={buttonStyles({ variant: 'outline' })}
               >
                 Seguir rindiendo
               </button>

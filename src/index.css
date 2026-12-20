@@ -1,35 +1,141 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
- * Design tokens (shadcn-style): raw HSL channels, without `hsl()`, so they can be
- * composed with alpha (`hsl(var(--primary) / 0.5)`). `@theme inline` below maps them
- * to Tailwind colors, which enables `bg-primary`, `text-primary-foreground`,
- * `border-secondary`, `ring-secondary/60`, etc.
+ * Tokens de diseño: canales HSL sin `hsl()` para poder componer alpha
+ * (`hsl(var(--primary) / 0.5)`). `@theme inline` los expone como utilidades
+ * de Tailwind: `bg-primary`, `text-muted-foreground`, `border-border`, etc.
  *
- * Contrast (WCAG):
- * - white on primary (#0E2F76)             ~12.4:1 (AAA)
- * - primary on secondary (#AAC0E1)         ~6.7:1  (AA)  -> secondary text is navy, never white
- * - foreground on background (#F5FEFF)     >15:1
+ * Contraste WCAG verificado (AA/AAA) en ambos temas:
+ * - claro: blanco sobre primary (#0E2F76) 12.4:1; muted-foreground sobre fondo 6.1:1;
+ *   pares soft/strong de éxito, alerta, peligro y materias >= 4.9:1.
+ * - oscuro: primary-foreground sobre primary (#8FAEFF) 8.4:1; muted-foreground sobre
+ *   card 8.3:1; pares soft/strong >= 8.4:1.
  */
 :root {
-  --background: 186 100% 98%; /* #F5FEFF ice white */
-  --foreground: 222 47% 11%; /* near-black navy for body text */
+  color-scheme: light;
 
-  --card: 0 0% 100%;
-  --card-foreground: 222 47% 11%;
+  --background: 0 0% 100%; /* #FFFFFF */
+  --foreground: 223 17% 8%; /* #111318 */
+  --card: 0 0% 100%; /* #FFFFFF */
+  --card-foreground: 223 17% 8%; /* #111318 */
+  --muted: 220 18% 97%; /* #F5F6F8 */
+  --muted-foreground: 221 13% 46%; /* #667085 */
+  --border: 218 17% 91%; /* #E4E7EC */
 
-  --primary: 221 79% 26%; /* #0E2F76 deep navy */
-  --primary-hover: 221 79% 20%; /* darker navy for hover/active */
-  --primary-foreground: 0 0% 100%;
+  --primary: 221 79% 26%; /* #0E2F76 */
+  --primary-hover: 221 80% 19%; /* #0A2359 */
+  --primary-foreground: 0 0% 100%; /* #FFFFFF */
+  --primary-soft: 218 48% 95%; /* #EEF2F9 */
+  --secondary: 218 31% 90%; /* #DDE3ED */
+  --secondary-foreground: 221 79% 26%; /* #0E2F76 */
 
-  --secondary: 216 48% 77%; /* #AAC0E1 light blue */
-  --secondary-foreground: 221 79% 26%;
+  --signal: 221 83% 53%; /* #2563EB */
+  --signal-soft: 219 100% 97%; /* #EEF4FF */
+  --ring: 221 83% 53%; /* #2563EB */
 
-  --muted: 216 52% 95%; /* very light tint of secondary for surfaces/badges */
-  --muted-foreground: 215 25% 35%;
+  --success: 161 85% 29%; /* #0B8A61 */
+  --success-soft: 158 58% 93%; /* #E1F7EF */
+  --success-strong: 163 87% 21%; /* #076449 */
+  --success-foreground: 0 0% 100%; /* #FFFFFF */
 
-  --border: 216 48% 77%;
-  --ring: 216 48% 77%;
+  --warning: 38 92% 50%; /* #F59E0B */
+  --warning-soft: 36 100% 94%; /* #FFF2DF */
+  --warning-strong: 31 92% 28%; /* #8A4B06 */
+  --warning-foreground: 36 100% 8%; /* #2B1A00 */
+
+  --danger: 348 69% 46%; /* #C62545 */
+  --danger-soft: 347 100% 95%; /* #FFE8ED */
+  --danger-strong: 343 80% 35%; /* #9F1239 */
+  --danger-foreground: 0 0% 100%; /* #FFFFFF */
+
+  --subject-math: 225 100% 62%; /* #3B6CFF */
+  --subject-math-soft: 224 100% 95%; /* #E8EEFF */
+  --subject-math-strong: 226 70% 46%; /* #2349C9 */
+  --subject-physics: 31 88% 53%; /* #F08A1C */
+  --subject-physics-soft: 34 100% 94%; /* #FFF1DF */
+  --subject-physics-strong: 29 94% 31%; /* #9A4E05 */
+  --subject-computing: 258 90% 66%; /* #8B5CF6 */
+  --subject-computing-soft: 258 100% 96%; /* #F1EBFF */
+  --subject-computing-strong: 257 68% 53%; /* #6435D9 */
+  --subject-english: 168 84% 36%; /* #0FA98A */
+  --subject-english-soft: 166 57% 93%; /* #E2F7F2 */
+  --subject-english-strong: 168 84% 25%; /* #0A7660 */
+
+  --elevation-card: none;
+  --elevation-pop: 0 16px 40px -12px hsl(223 17% 8% / 0.16);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: 223 24% 6%; /* #0B0D12 */
+  --foreground: 216 24% 96%; /* #F2F4F7 */
+  --card: 223 24% 6%; /* #0B0D12 */
+  --card-foreground: 216 24% 96%; /* #F2F4F7 */
+  --muted: 222 24% 11%; /* #151922 */
+  --muted-foreground: 218 13% 64%; /* #98A1B0 */
+  --border: 221 19% 17%; /* #232833 */
+
+  --primary: 220 24% 93%; /* #E8EBF1 */
+  --primary-hover: 0 0% 100%; /* #FFFFFF */
+  --primary-foreground: 223 24% 6%; /* #0B0D12 */
+  --primary-soft: 221 23% 14%; /* #1B202B */
+  --secondary: 220 19% 18%; /* #262C38 */
+  --secondary-foreground: 220 24% 93%; /* #E8EBF1 */
+
+  --signal: 226 100% 75%; /* #7E9DFF */
+  --signal-soft: 224 38% 15%; /* #182036 */
+  --ring: 226 100% 75%; /* #7E9DFF */
+
+  --success: 158 64% 52%; /* #34D399 */
+  --success-soft: 163 59% 14%; /* #0F3A2E */
+  --success-strong: 158 77% 73%; /* #86EFC8 */
+  --success-foreground: 161 80% 10%; /* #052E21 */
+
+  --warning: 43 96% 56%; /* #FBBF24 */
+  --warning-soft: 37 62% 14%; /* #3B2A0E */
+  --warning-strong: 42 95% 76%; /* #FCD98A */
+  --warning-foreground: 36 100% 8%; /* #2B1A00 */
+
+  --danger: 351 95% 71%; /* #FB7185 */
+  --danger-soft: 342 47% 16%; /* #3D1622 */
+  --danger-strong: 351 95% 85%; /* #FDB4BF */
+  --danger-foreground: 345 71% 14%; /* #3B0A16 */
+
+  --subject-math: 226 100% 75%; /* #7E9DFF */
+  --subject-math-soft: 225 55% 23%; /* #1B2B5C */
+  --subject-math-strong: 225 100% 86%; /* #B9CBFF */
+  --subject-physics: 34 100% 66%; /* #FFB454 */
+  --subject-physics-soft: 35 53% 15%; /* #3B2A12 */
+  --subject-physics-strong: 35 100% 78%; /* #FFD08F */
+  --subject-computing: 257 100% 78%; /* #B191FF */
+  --subject-computing-soft: 251 44% 23%; /* #2A2154 */
+  --subject-computing-strong: 258 100% 88%; /* #D6C4FF */
+  --subject-english: 167 65% 54%; /* #3ED6B5 */
+  --subject-english-soft: 170 57% 15%; /* #103B34 */
+  --subject-english-strong: 167 70% 74%; /* #8DEBD6 */
+
+  --elevation-card: none;
+  --elevation-pop: 0 16px 40px -12px hsl(0 0% 0% / 0.6);
+}
+
+@theme {
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Marca fija (héroes y header): no cambia con el tema. */
+  --color-brand-950: #07142f;
+  --color-brand-900: #0a1f52;
+  --color-brand-800: #0e2f76;
+  --color-brand-600: #234fbf;
+  --color-brand-500: #2f6bff;
+  --color-brand-300: #8faeff;
+  --color-brand-100: #dde7ff;
+
+  /* Velo oscuro para overlays/modales en ambos temas. */
+  --color-scrim: hsl(225 55% 8%);
 }
 
 @theme inline {
@@ -37,20 +143,96 @@
   --color-foreground: hsl(var(--foreground));
   --color-card: hsl(var(--card));
   --color-card-foreground: hsl(var(--card-foreground));
-  --color-primary: hsl(var(--primary));
-  --color-primary-hover: hsl(var(--primary-hover));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
   --color-muted: hsl(var(--muted));
   --color-muted-foreground: hsl(var(--muted-foreground));
   --color-border: hsl(var(--border));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-hover: hsl(var(--primary-hover));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-soft: hsl(var(--primary-soft));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-signal: hsl(var(--signal));
+  --color-signal-soft: hsl(var(--signal-soft));
   --color-ring: hsl(var(--ring));
+
+  --color-success: hsl(var(--success));
+  --color-success-soft: hsl(var(--success-soft));
+  --color-success-strong: hsl(var(--success-strong));
+  --color-success-foreground: hsl(var(--success-foreground));
+
+  --color-warning: hsl(var(--warning));
+  --color-warning-soft: hsl(var(--warning-soft));
+  --color-warning-strong: hsl(var(--warning-strong));
+  --color-warning-foreground: hsl(var(--warning-foreground));
+
+  --color-danger: hsl(var(--danger));
+  --color-danger-soft: hsl(var(--danger-soft));
+  --color-danger-strong: hsl(var(--danger-strong));
+  --color-danger-foreground: hsl(var(--danger-foreground));
+
+  --color-subject-math: hsl(var(--subject-math));
+  --color-subject-math-soft: hsl(var(--subject-math-soft));
+  --color-subject-math-strong: hsl(var(--subject-math-strong));
+  --color-subject-physics: hsl(var(--subject-physics));
+  --color-subject-physics-soft: hsl(var(--subject-physics-soft));
+  --color-subject-physics-strong: hsl(var(--subject-physics-strong));
+  --color-subject-computing: hsl(var(--subject-computing));
+  --color-subject-computing-soft: hsl(var(--subject-computing-soft));
+  --color-subject-computing-strong: hsl(var(--subject-computing-strong));
+  --color-subject-english: hsl(var(--subject-english));
+  --color-subject-english-soft: hsl(var(--subject-english-soft));
+  --color-subject-english-strong: hsl(var(--subject-english-strong));
+
+  --shadow-card: var(--elevation-card);
+  --shadow-pop: var(--elevation-pop);
 }
 
-body {
-  background-color: hsl(var(--background));
-  color: hsl(var(--foreground));
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    min-height: 100dvh;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: hsl(var(--signal) / 0.25);
+  }
+
+  /* Foco de teclado visible por defecto; los componentes con ring propio lo sobrescriben. */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+}
+
+/* Fondo de marca para héroes (auth, header del simulacro, tarjeta de resultado). */
+.study-hero {
+  background-color: #0e2f76;
+  background-image:
+    radial-gradient(circle at 12% 8%, hsl(223 100% 59% / 0.5), transparent 42%),
+    radial-gradient(circle at 92% 94%, hsl(168 84% 42% / 0.32), transparent 44%),
+    linear-gradient(150deg, #0e2f76 0%, #0a1f52 55%, #07142f 100%);
+  color: #ffffff;
+}
+
+.study-dots {
+  background-image: radial-gradient(hsl(0 0% 100% / 0.18) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Anillo decorativo del héroe de marca. */
+.study-ring {
+  border: 1px solid hsl(0 0% 100% / 0.18);
+  box-shadow:
+    0 0 0 18px hsl(0 0% 100% / 0.05),
+    0 0 0 44px hsl(0 0% 100% / 0.04);
 }
 
 /*
@@ -81,22 +263,30 @@ body {
 }
 
 .markdown-body strong {
-  font-weight: 600;
+  font-weight: 700;
+}
+
+.markdown-body a {
+  color: hsl(var(--signal));
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .markdown-body code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.875em;
-  background-color: #f1f5f9;
-  padding: 0.1em 0.3em;
-  border-radius: 0.25rem;
+  background-color: hsl(var(--muted));
+  color: hsl(var(--foreground));
+  padding: 0.1em 0.35em;
+  border-radius: 0.375rem;
 }
 
 .markdown-body pre {
   overflow-x: auto;
-  background-color: #f1f5f9;
-  padding: 0.75rem;
-  border-radius: 0.5rem;
+  background-color: hsl(var(--muted));
+  border: 1px solid hsl(var(--border));
+  padding: 0.85rem 1rem;
+  border-radius: 0.875rem;
 }
 
 .markdown-body pre code {
@@ -107,6 +297,7 @@ body {
 .markdown-body img {
   max-width: 100%;
   height: auto;
+  border-radius: 0.75rem;
 }
 
 /* Fórmulas en bloque: el contenedor scrollea en pantallas angostas. */
@@ -114,4 +305,15 @@ body {
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0.25rem 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

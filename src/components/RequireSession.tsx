@@ -1,4 +1,5 @@
 import { Navigate, Outlet } from 'react-router-dom';
+import { GraduationCap } from 'lucide-react';
 import { getSessionUser, useSession } from '../lib/auth-client';
 import { useGuestStore } from '../store/useGuestStore';
 
@@ -17,8 +18,11 @@ export function RequireSession() {
 
   if (isPending) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-slate-500">
-        Cargando…
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-background text-muted-foreground">
+        <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+          <GraduationCap className="h-6 w-6" aria-hidden="true" />
+        </span>
+        <p className="text-sm font-semibold">Cargando…</p>
       </div>
     );
   }

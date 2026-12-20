@@ -13,9 +13,11 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { getSessionUser, signOut, useSession } from '../../lib/auth-client';
+import { cn } from '../../lib/cn';
 import { useGuestStore } from '../../store/useGuestStore';
 import { useSimulationStore } from '../../store/useSimulationStore';
 import { NetworkStatus } from '../NetworkStatus';
+import { ThemeToggle } from '../ThemeToggle';
 
 type NavItem = {
   to: string;
@@ -187,70 +189,56 @@ export function AppLayout() {
     <div className="flex h-dvh flex-col bg-background text-foreground">
       <NetworkStatus variant="inline" />
 
-      <header className="z-40 flex h-16 shrink-0 items-center gap-2 border-b border-primary-hover bg-primary px-3 text-primary-foreground shadow-md sm:gap-3 sm:px-4">
+      <header className="z-40 flex h-14 shrink-0 items-center gap-1 border-b border-border bg-card px-2 text-foreground sm:gap-2 sm:px-3">
         <button
           type="button"
           onClick={handleToggleMenu}
           aria-label={isMenuExpanded ? 'Cerrar menú' : 'Abrir menú'}
           aria-expanded={isMenuExpanded}
           aria-controls="app-sidebar"
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-secondary"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         >
-          {isDrawerOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          {isDrawerOpen ? (
+            <X className="h-5 w-5" aria-hidden="true" />
+          ) : (
+            <Menu className="h-5 w-5" aria-hidden="true" />
+          )}
         </button>
 
         <Link
           to="/dashboard"
           onClick={closeMobile}
-          className="flex min-w-0 items-center gap-2 rounded-xl pr-2 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-secondary"
+          className="flex items-center gap-2 rounded-lg px-1 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         >
-          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
-            <GraduationCap className="h-5 w-5" aria-hidden="true" />
+          <GraduationCap
+            className="hidden h-[18px] w-[18px] shrink-0 text-primary md:block"
+            aria-hidden="true"
+          />
+          <span className="whitespace-nowrap text-[15px] font-semibold tracking-tight text-foreground sm:text-base">
+            Simulacro CUP
           </span>
-          <span className="truncate text-base font-bold tracking-tight sm:text-lg">
-            Simulacro CUP <span className="hidden text-secondary sm:inline">· FICCT</span>
+          <span className="hidden items-center gap-2 lg:flex">
+            <span aria-hidden="true" className="h-4 w-px bg-border" />
+            <span className="whitespace-nowrap text-xs font-medium text-muted-foreground">
+              FICCT UAGRM
+            </span>
           </span>
         </Link>
 
-        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
-          {user ? (
-            <div className="flex items-center gap-2" title={user.email}>
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          <ThemeToggle tone="surface" />
+          {user && (
+            <div className="hidden items-center gap-2 pl-1 md:flex" title={user.email}>
               <span
                 aria-hidden="true"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-sm font-bold text-primary"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-muted text-xs font-semibold text-foreground"
               >
                 {getInitials(displayName)}
               </span>
-              <span className="hidden max-w-40 truncate text-sm font-medium md:block">
+              <span className="hidden max-w-36 truncate text-sm font-medium text-foreground lg:block">
                 {displayName}
               </span>
             </div>
-          ) : (
-            <span className="rounded-full border border-secondary/70 bg-primary-hover px-3 py-1 text-xs font-semibold uppercase tracking-wide text-secondary">
-              {isGuest ? 'Invitado' : 'Sin sesión'}
-            </span>
-          )}
-
-          {user ? (
-            <button
-              type="button"
-              onClick={() => void handleSignOut()}
-              aria-label="Cerrar sesión"
-              className="inline-flex h-10 items-center gap-2 rounded-xl border border-secondary/70 px-2.5 text-sm font-semibold transition-colors duration-200 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-secondary sm:px-3"
-            >
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Salir</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={handleSignIn}
-              aria-label="Iniciar sesión"
-              className="inline-flex h-10 items-center gap-2 rounded-xl bg-secondary px-2.5 text-sm font-semibold text-primary transition-colors duration-200 hover:bg-secondary/80 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-secondary/60 sm:px-3"
-            >
-              <LogIn className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Ingresar</span>
-            </button>
           )}
         </div>
       </header>
@@ -259,28 +247,32 @@ export function AppLayout() {
         <div
           aria-hidden="true"
           onClick={closeMobile}
-          className={`absolute inset-0 z-30 bg-slate-900/50 backdrop-blur-[1px] transition-opacity duration-300 md:hidden ${
-            isDrawerOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
-          }`}
+          className={cn(
+            'absolute inset-0 z-30 bg-scrim/50 transition-opacity duration-200 md:hidden',
+            isDrawerOpen ? 'opacity-100' : 'pointer-events-none opacity-0',
+          )}
         />
 
         <aside
           id="app-sidebar"
           aria-label="Menú principal"
           inert={!isDesktop && !isDrawerOpen}
-          className={`absolute inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] flex-col border-r border-secondary/60 bg-card shadow-xl transition-[transform,width] duration-300 ease-in-out md:static md:max-w-none md:translate-x-0 md:shadow-none ${
-            isDrawerOpen ? 'translate-x-0' : '-translate-x-full'
-          } ${isCollapsed ? 'md:w-20' : 'md:w-64'}`}
+          className={cn(
+            'absolute inset-y-0 left-0 z-40 flex w-64 max-w-[82vw] flex-col border-r border-border bg-card transition-[transform,width] duration-200 ease-out md:static md:max-w-none md:translate-x-0',
+            isDrawerOpen ? 'translate-x-0' : '-translate-x-full',
+            isCollapsed ? 'md:w-[68px]' : 'md:w-64',
+          )}
         >
-          <nav className="flex-1 overflow-y-auto overflow-x-hidden p-3">
+          <nav className="flex-1 overflow-x-hidden overflow-y-auto px-2 py-3">
             <p
-              className={`px-3 pb-2 pt-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground ${
-                collapsedDesktop ? 'sr-only' : ''
-              }`}
+              className={cn(
+                'px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground',
+                collapsedDesktop && 'sr-only',
+              )}
             >
               Menú
             </p>
-            <ul className="space-y-1">
+            <ul className="space-y-0.5">
               {NAV_ITEMS.map(({ to, label, icon: Icon }) => {
                 const isRunningItem = to === '/simulation' && isSimulationRunning;
                 return (
@@ -290,29 +282,25 @@ export function AppLayout() {
                       onClick={closeMobile}
                       title={collapsedDesktop ? label : undefined}
                       className={({ isActive }) =>
-                        `group relative flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-secondary/60 ${
-                          collapsedDesktop ? 'md:justify-center md:px-0' : ''
-                        } ${
+                        cn(
+                          'group flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+                          collapsedDesktop && 'md:justify-center md:px-0',
                           isActive
-                            ? 'bg-primary text-primary-foreground shadow-sm'
-                            : 'text-foreground hover:bg-muted hover:text-primary'
-                        }`
+                            ? 'bg-muted text-foreground'
+                            : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                        )
                       }
                     >
-                      <>
-                          <span className="relative shrink-0">
-                            <Icon className="h-5 w-5" aria-hidden="true" />
-                            {isRunningItem && (
-                              <span className="absolute -right-1 -top-1 h-2.5 w-2.5 animate-pulse rounded-full bg-amber-400 ring-2 ring-card" />
-                            )}
-                          </span>
-                          <span
-                            className={`min-w-0 truncate text-sm font-semibold ${collapsedDesktop ? 'sr-only' : ''}`}
-                          >
-                            {label}
-                            {isRunningItem && <span className="sr-only"> (en curso)</span>}
-                          </span>
-                        </>
+                      <span className="relative shrink-0">
+                        <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                        {isRunningItem && (
+                          <span className="absolute -right-1 -top-1 h-1.5 w-1.5 rounded-full bg-warning ring-2 ring-card" />
+                        )}
+                      </span>
+                      <span className={cn('min-w-0 truncate', collapsedDesktop && 'sr-only')}>
+                        {label}
+                        {isRunningItem && <span className="sr-only"> (en curso)</span>}
+                      </span>
                     </NavLink>
                   </li>
                 );
@@ -320,28 +308,66 @@ export function AppLayout() {
             </ul>
           </nav>
 
-          <div className="border-t border-secondary/60 p-3">
-            <button
-              type="button"
-              onClick={user ? () => void handleSignOut() : handleSignIn}
-              title={collapsedDesktop ? (user ? 'Cerrar sesión' : 'Iniciar sesión') : undefined}
-              className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-secondary/60 ${
-                collapsedDesktop ? 'md:justify-center md:px-0' : ''
-              } ${
-                user
-                  ? 'text-red-700 hover:bg-red-50'
-                  : 'border border-secondary bg-muted text-primary hover:bg-secondary/50'
-              }`}
-            >
-              {user ? (
-                <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />
-              ) : (
-                <LogIn className="h-5 w-5 shrink-0" aria-hidden="true" />
-              )}
-              <span className={collapsedDesktop ? 'sr-only' : ''}>
-                {user ? 'Cerrar sesión' : 'Iniciar sesión'}
-              </span>
-            </button>
+          <div className="border-t border-border px-2 py-3">
+            {user ? (
+              <>
+                {!collapsedDesktop && (
+                  <div className="mb-2 flex items-center gap-2.5 px-2">
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-foreground"
+                    >
+                      {getInitials(displayName)}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium text-foreground">
+                        {displayName}
+                      </span>
+                      {user.email && user.email !== displayName && (
+                        <span className="block truncate text-xs text-muted-foreground">
+                          {user.email}
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void handleSignOut()}
+                  title={collapsedDesktop ? 'Cerrar sesión' : undefined}
+                  className={cn(
+                    'flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+                    collapsedDesktop && 'md:justify-center md:px-0',
+                  )}
+                >
+                  <LogOut className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                  <span className={collapsedDesktop ? 'sr-only' : ''}>Cerrar sesión</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <p
+                  className={cn(
+                    'px-3 pb-2 text-xs font-medium text-muted-foreground',
+                    collapsedDesktop && 'sr-only',
+                  )}
+                >
+                  {isGuest ? 'Invitado' : 'Sin sesión'}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleSignIn}
+                  title={collapsedDesktop ? 'Iniciar sesión' : undefined}
+                  className={cn(
+                    'flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+                    collapsedDesktop && 'md:px-0',
+                  )}
+                >
+                  <LogIn className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                  <span className={collapsedDesktop ? 'sr-only' : ''}>Iniciar sesión</span>
+                </button>
+              </>
+            )}
           </div>
         </aside>
 
@@ -351,25 +377,31 @@ export function AppLayout() {
       </div>
 
       {blocker.state === 'blocked' && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-scrim/50 p-4">
           <div
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="leave-simulation-title"
             aria-describedby="leave-simulation-description"
-            className="w-full max-w-md rounded-2xl border border-secondary/60 bg-card p-6 shadow-2xl"
+            className="w-full max-w-md rounded-xl border border-border bg-card p-5 shadow-pop"
           >
-            <h2 id="leave-simulation-title" className="text-lg font-bold text-primary">
+            <h2
+              id="leave-simulation-title"
+              className="text-base font-semibold tracking-tight text-foreground"
+            >
               ¿Salir del simulacro?
             </h2>
-            <p id="leave-simulation-description" className="mt-2 text-sm text-muted-foreground">
+            <p
+              id="leave-simulation-description"
+              className="mt-1.5 text-sm leading-relaxed text-muted-foreground"
+            >
               Tus respuestas quedan guardadas y se puede retomar el examen desde «Simulacro» en el menú. El cronómetro sigue corriendo mientras estés fuera.
             </p>
-            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button
                 type="button"
                 onClick={handleConfirmLeave}
-                className="rounded-xl border border-secondary px-4 py-2.5 text-sm font-semibold text-primary transition-colors duration-200 hover:bg-muted focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-secondary/60"
+                className="h-10 rounded-lg border border-border px-4 text-sm font-medium text-danger-strong transition-colors hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 Salir igual
               </button>
@@ -377,7 +409,7 @@ export function AppLayout() {
                 type="button"
                 autoFocus
                 onClick={handleCancelLeave}
-                className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors duration-200 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-secondary"
+                className="h-10 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 Seguir en el simulacro
               </button>

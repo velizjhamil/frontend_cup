@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Bot, Send, Sparkles } from 'lucide-react';
 import { streamTutorChat } from '../api/client';
 import type { ChatMessage } from '../types/chat';
+import { Alert } from './Alert';
+import { Badge } from './Badge';
 import { MarkdownRenderer } from './MarkdownRenderer';
 
 type AiTutorChatProps =
@@ -114,45 +117,52 @@ export function AiTutorChat(props: AiTutorChatProps) {
     props.mode === 'subject' ? `Preguntá algo sobre ${props.subjectName}…` : 'Preguntá una duda sobre este paso…';
 
   return (
-    <div className="pt-1 space-y-3">
+    <div className="space-y-3">
       {!isSubjectMode && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
             onClick={handleToggleOpen}
-            className="inline-flex items-center gap-2 text-xs font-semibold px-3.5 py-2 rounded-xl border border-secondary bg-muted text-primary hover:bg-secondary/50 transition-colors duration-200 cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-2 rounded-2xl border-2 border-border bg-muted px-4 py-2.5 text-sm font-bold text-primary transition-colors duration-150 hover:border-secondary hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
           >
+            {isOpen ? (
+              <Bot className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+            )}
             <span>{isOpen ? 'Ocultar tutor IA' : 'Explícame esta pregunta con IA'}</span>
           </button>
 
           {isOpen && wasCached && (
-            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+            <Badge tone="info">
+              <Sparkles className="h-3 w-3" aria-hidden="true" />
               Explicación instantánea (caché)
-            </span>
+            </Badge>
           )}
         </div>
       )}
 
       {isOpen && (
-        <div className="rounded-xl border border-secondary bg-muted/40 p-4 space-y-3">
-          <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+        <div className="space-y-3 rounded-2xl border border-border bg-muted/50 p-3 sm:p-4">
+          <div className="max-h-96 space-y-2.5 overflow-y-auto pr-1">
             {messages.length === 0 && !isStreaming && props.mode === 'subject' && (
-              <p className="text-sm text-slate-500 italic">
-                Escribí tu consulta sobre {props.subjectName} para empezar.
-              </p>
+              <div className="flex items-center gap-2 rounded-2xl border border-dashed border-border bg-card/60 px-3.5 py-3 text-sm text-muted-foreground">
+                <Bot className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <p>Escribí tu consulta sobre {props.subjectName} para empezar.</p>
+              </div>
             )}
 
             {messages.map((msg, index) => (
               <div
                 key={`${msg.role}-${index}`}
-                className={`rounded-xl px-3.5 py-2.5 text-sm ${
+                className={
                   msg.role === 'user'
-                    ? 'bg-primary text-white ml-6'
-                    : 'bg-white border border-slate-200 text-slate-800 mr-2 shadow-xs'
-                }`}
+                    ? 'ml-6 rounded-2xl rounded-br-md bg-primary px-3.5 py-2.5 text-sm text-primary-foreground'
+                    : 'mr-2 rounded-2xl rounded-bl-md border border-border bg-card px-3.5 py-2.5 text-sm text-card-foreground shadow-sm'
+                }
               >
                 {msg.role === 'user' ? (
-                  <p>{msg.content}</p>
+                  <p className="leading-relaxed">{msg.content}</p>
                 ) : (
                   <MarkdownRenderer content={msg.content} />
                 )}
@@ -160,15 +170,16 @@ export function AiTutorChat(props: AiTutorChatProps) {
             ))}
 
             {isStreaming && (
-              <div className="rounded-xl px-3.5 py-2.5 text-sm bg-white border border-secondary text-slate-800 mr-2 shadow-xs">
+              <div className="mr-2 rounded-2xl rounded-bl-md border border-border bg-card px-3.5 py-2.5 text-sm text-card-foreground shadow-sm">
                 {streamingContent ? (
                   <div>
                     <MarkdownRenderer content={streamingContent} />
-                    <span className="inline-block w-2 h-4 ml-1 align-middle bg-primary animate-pulse" />
+                    <span className="ml-1 inline-block h-4 w-2 animate-pulse rounded-sm bg-signal align-middle" />
                   </div>
                 ) : (
-                  <p className="text-slate-500 italic animate-pulse">
-                    Pensando explicación paso a paso…
+                  <p className="flex items-center gap-2 text-muted-foreground">
+                    <Bot className="h-4 w-4 animate-pulse" aria-hidden="true" />
+                    <span className="animate-pulse">Pensando explicación paso a paso…</span>
                   </p>
                 )}
               </div>
@@ -176,9 +187,9 @@ export function AiTutorChat(props: AiTutorChatProps) {
           </div>
 
           {error && (
-            <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+            <Alert tone="danger" role="alert">
               {error}
-            </p>
+            </Alert>
           )}
 
           <form onSubmit={handleFollowUpSubmit} className="flex gap-2 pt-1">
@@ -188,14 +199,15 @@ export function AiTutorChat(props: AiTutorChatProps) {
               onChange={(e) => setInputValue(e.target.value)}
               placeholder={placeholder}
               disabled={isStreaming}
-              className="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-secondary disabled:opacity-60"
+              className="min-h-12 min-w-0 flex-1 rounded-2xl border-2 border-border bg-background px-4 py-2.5 text-base text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground/70 focus:border-signal focus:ring-4 focus:ring-signal/20 disabled:opacity-60 sm:text-sm"
             />
             <button
               type="submit"
               disabled={isStreaming || inputValue.trim().length === 0}
-              className="shrink-0 bg-primary hover:bg-primary-hover disabled:opacity-50 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors duration-200 cursor-pointer"
+              className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-2xl bg-primary px-4 text-sm font-bold text-primary-foreground transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Enviar
+              <Send className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Enviar</span>
             </button>
           </form>
         </div>

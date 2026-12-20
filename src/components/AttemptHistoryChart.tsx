@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import {
   Area,
   AreaChart,
@@ -7,15 +8,26 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { getThemeSnapshot, subscribeTheme, type Theme } from '../lib/theme';
 import type { AttemptHistoryItem } from '../types/attempt';
 
 // Hex on purpose: Recharts writes these as SVG presentation attributes, where
 // `var(--primary)` is not reliably resolved. Keep in sync with index.css tokens.
-const CHART_COLORS = {
-  line: '#0E2F76', // --primary
-  area: '#AAC0E1', // --secondary
-  grid: '#E2E8F0', // slate-200: guía horizontal apenas visible
-  axis: '#64748B', // slate-500
+const CHART_PALETTES = {
+  light: {
+    line: '#0E2F76',
+    area: '#2F6BFF',
+    grid: '#D3E0F7',
+    axis: '#4C5D80',
+    dotStroke: '#FFFFFF',
+  },
+  dark: {
+    line: '#8FAEFF',
+    area: '#2F6BFF',
+    grid: '#263760',
+    axis: '#A8B7D9',
+    dotStroke: '#0B1328',
+  },
 } as const;
 
 type TooltipPayloadEntry = { value?: number | string };
@@ -30,9 +42,11 @@ type ChartTooltipProps = {
 function ChartTooltip({ active, label, payload }: ChartTooltipProps) {
   if (!active || !payload || payload.length === 0) return null;
   return (
-    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-md">
-      <p className="text-slate-500">{label}</p>
-      <p className="mt-0.5 text-sm font-semibold text-primary tabular-nums">{payload[0]?.value}% aciertos</p>
+    <div className="rounded-2xl border border-border bg-card px-3 py-2 text-xs text-foreground shadow-card">
+      <p className="text-muted-foreground">{label}</p>
+      <p className="mt-0.5 text-sm font-bold text-foreground tabular-nums">
+        {payload[0]?.value}% aciertos
+      </p>
     </div>
   );
 }
@@ -58,9 +72,12 @@ function formatShortDate(iso: string): string {
  * izquierda (más viejo) a derecha (más nuevo).
  */
 export function AttemptHistoryChart({ data }: AttemptHistoryChartProps) {
+  const theme = useSyncExternalStore<Theme>(subscribeTheme, getThemeSnapshot, () => 'light');
+  const colors = CHART_PALETTES[theme];
+
   if (data.length === 0) {
     return (
-      <p className="rounded-xl bg-muted px-4 py-3 text-sm text-slate-600">
+      <p className="rounded-2xl bg-muted px-4 py-3 text-sm text-muted-foreground">
         Todavía no tenés simulacros registrados para graficar tu progreso.
       </p>
     );
@@ -80,18 +97,18 @@ export function AttemptHistoryChart({ data }: AttemptHistoryChartProps) {
         <AreaChart data={points} margin={{ top: 12, right: 8, bottom: 4, left: -12 }}>
           <defs>
             <linearGradient id="attempt-progress-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={CHART_COLORS.area} stopOpacity={0.55} />
-              <stop offset="100%" stopColor={CHART_COLORS.area} stopOpacity={0.05} />
+              <stop offset="0%" stopColor={colors.area} stopOpacity={0.35} />
+              <stop offset="100%" stopColor={colors.area} stopOpacity={0.02} />
             </linearGradient>
           </defs>
-          <CartesianGrid vertical={false} stroke={CHART_COLORS.grid} />
+          <CartesianGrid vertical={false} stroke={colors.grid} strokeDasharray="4 6" />
           <XAxis
             dataKey="label"
             axisLine={false}
             tickLine={false}
             tickMargin={8}
             minTickGap={16}
-            tick={{ fontSize: 11, fill: CHART_COLORS.axis }}
+            tick={{ fontSize: 11, fill: colors.axis }}
           />
           <YAxis
             domain={[0, 100]}
@@ -99,20 +116,24 @@ export function AttemptHistoryChart({ data }: AttemptHistoryChartProps) {
             axisLine={false}
             tickLine={false}
             tickFormatter={(value: number) => `${value}%`}
-            tick={{ fontSize: 11, fill: CHART_COLORS.axis }}
+            tick={{ fontSize: 11, fill: colors.axis }}
           />
           <Tooltip
             content={<ChartTooltip />}
-            cursor={{ stroke: CHART_COLORS.area, strokeWidth: 1 }}
+            cursor={{ stroke: colors.axis, strokeOpacity: 0.35, strokeWidth: 1 }}
           />
           <Area
             type="monotone"
             dataKey="percentage"
-            stroke={CHART_COLORS.line}
-            strokeWidth={2}
+            stroke={colors.line}
+            strokeWidth={2.5}
             fill="url(#attempt-progress-fill)"
-            dot={points.length <= 12 ? { r: 2.5, fill: CHART_COLORS.line, strokeWidth: 0 } : false}
-            activeDot={{ r: 4.5, fill: CHART_COLORS.line, stroke: '#FFFFFF', strokeWidth: 2 }}
+            dot={
+              points.length <= 12
+                ? { r: 3, fill: colors.line, stroke: colors.dotStroke, strokeWidth: 2 }
+                : false
+            }
+            activeDot={{ r: 5, fill: colors.line, stroke: colors.dotStroke, strokeWidth: 2.5 }}
             isAnimationActive={false}
           />
         </AreaChart>

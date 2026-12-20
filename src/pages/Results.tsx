@@ -1,6 +1,8 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ClipboardList } from 'lucide-react';
 import { AttemptReviewView } from '../components/AttemptReviewView';
 import { Button } from '../components/Button';
+import { EmptyState } from '../components/EmptyState';
 import { useSimulationStore, type CompletedSimulationResult } from '../store/useSimulationStore';
 
 function isCompletedResult(value: unknown): value is CompletedSimulationResult {
@@ -28,21 +30,25 @@ export default function Results() {
 
   if (!activeResult) {
     return (
-      <div className="min-h-full bg-background flex flex-col items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-6 text-center space-y-4">
-          <h1 className="text-xl font-bold text-slate-900">Todavía no hay resultados</h1>
-          <p className="text-sm text-slate-600">
-            Finalizá un simulacro para ver tu puntaje oficial y la revisión detallada.
-          </p>
-          <Button type="button" onClick={() => navigate('/simulation')}>
-            Ir a simulacro
-          </Button>
-          <p className="text-xs text-slate-500">
-            <Link to="/dashboard" className="hover:underline">
+      <div className="flex min-h-full items-center justify-center bg-background p-4 py-10">
+        <EmptyState
+          icon={ClipboardList}
+          title="Todavía no hay resultados"
+          description="Finalizá un simulacro para ver tu puntaje oficial y la revisión detallada."
+          action={
+            <Button type="button" onClick={() => navigate('/simulation')}>
+              Ir a simulacro
+            </Button>
+          }
+          footer={
+            <Link
+              to="/dashboard"
+              className="text-xs font-semibold text-muted-foreground underline-offset-2 hover:text-primary hover:underline"
+            >
               Volver al dashboard
             </Link>
-          </p>
-        </div>
+          }
+        />
       </div>
     );
   }

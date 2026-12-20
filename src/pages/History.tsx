@@ -1,7 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import {
+  ArrowLeft,
+  ChevronRight,
+  ClipboardList,
+  History as HistoryIcon,
+  LogIn,
+  Plus,
+} from 'lucide-react';
 import { getAttemptsHistory } from '../api/client';
+import { Alert } from '../components/Alert';
+import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
+import { Card } from '../components/Card';
+import { EmptyState } from '../components/EmptyState';
 import { getSessionUser, useSession } from '../lib/auth-client';
 import type { AttemptHistoryItem } from '../types/attempt';
 
@@ -51,33 +63,35 @@ export default function History() {
   }, [user]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- comportamiento existente
     void loadHistory();
   }, [loadHistory]);
 
   if (!user) {
     return (
-      <div className="min-h-full bg-background flex flex-col items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden">
-          <div className="bg-primary p-6 text-center">
-            <h1 className="text-xl font-bold text-white">Historial de simulacros</h1>
-            <p className="text-primary-foreground/80 text-sm mt-1">Disponible con tu cuenta</p>
-          </div>
-
-          <div className="p-6 space-y-4 text-center">
-            <p className="text-sm text-slate-600">
-              Estás navegando en modo invitado. Iniciá sesión o creá una cuenta para guardar y
-              revisar tu historial de simulacros a lo largo del tiempo.
-            </p>
-            <Button type="button" onClick={() => navigate('/login')}>
-              Iniciar sesión o crear cuenta
-            </Button>
-            <p className="text-xs text-slate-500">
-              <Link to="/dashboard" className="hover:underline">
-                Volver al dashboard
-              </Link>
-            </p>
-          </div>
-        </div>
+      <div className="flex min-h-full items-center justify-center bg-background p-4 py-10">
+        <EmptyState
+          icon={HistoryIcon}
+          title="Historial de simulacros"
+          description="Estás navegando en modo invitado. Iniciá sesión o creá una cuenta para guardar y revisar tu historial de simulacros a lo largo del tiempo."
+          action={
+            <>
+              <p className="text-sm font-bold text-primary">Disponible con tu cuenta</p>
+              <Button type="button" onClick={() => navigate('/login')}>
+                <LogIn className="h-4 w-4" aria-hidden="true" />
+                Iniciar sesión o crear cuenta
+              </Button>
+            </>
+          }
+          footer={
+            <Link
+              to="/dashboard"
+              className="text-xs font-semibold text-muted-foreground underline-offset-2 hover:text-primary hover:underline"
+            >
+              Volver al dashboard
+            </Link>
+          }
+        />
       </div>
     );
   }
@@ -92,130 +106,181 @@ export default function History() {
 
   return (
     <div className="min-h-full bg-background pb-12">
-      <div className="max-w-3xl mx-auto px-4 pt-6 space-y-6">
-        <section className="bg-white rounded-2xl shadow-xl overflow-hidden">
-          <div className="bg-primary p-6 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h1 className="text-xl font-bold text-white">Mi historial de simulacros</h1>
-              <p className="text-primary-foreground/80 text-sm mt-0.5">{user.name || user.email}</p>
+      <div className="mx-auto max-w-4xl space-y-5 px-4 pt-6 sm:px-6">
+        <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              Mi historial de simulacros
+            </h1>
+            <p className="mt-1 truncate text-sm text-muted-foreground">{user.name || user.email}</p>
+          </div>
+          <Link
+            to="/dashboard"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 self-start rounded-2xl px-3 text-sm font-bold text-primary transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40 sm:self-auto"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Volver al dashboard
+          </Link>
+        </header>
+
+        <div className="space-y-5">
+          {totalAttempts > 0 && (
+            <dl className="grid grid-cols-2 gap-3 sm:max-w-md">
+              <Card className="p-4">
+                <dt className="text-xs font-semibold text-muted-foreground">Simulacros rendidos</dt>
+                <dd className="mt-1 font-display text-3xl font-extrabold tabular-nums text-foreground">
+                  {totalAttempts}
+                </dd>
+              </Card>
+              <Card className="p-4">
+                <dt className="text-xs font-semibold text-muted-foreground">Promedio general</dt>
+                <dd className="mt-1 font-display text-3xl font-extrabold tabular-nums text-foreground">
+                  {averagePercentage}%
+                </dd>
+              </Card>
+            </dl>
+          )}
+
+          {isLoading && (
+            <div role="status" className="space-y-3">
+              <span className="sr-only">Cargando tu historial…</span>
+              {[0, 1, 2].map((item) => (
+                <div
+                  key={item}
+                  className="h-20 animate-pulse rounded-3xl border border-border bg-muted/70"
+                />
+              ))}
             </div>
-            <Link
-              to="/dashboard"
-              className="text-sm font-medium text-white bg-primary-hover hover:bg-primary-hover px-3.5 py-2 rounded-lg transition-colors duration-200"
-            >
-              Volver al dashboard
-            </Link>
-          </div>
+          )}
 
-          <div className="p-6 space-y-5">
-            {totalAttempts > 0 && (
-              <dl className="grid grid-cols-2 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4 text-center text-sm">
-                <div>
-                  <dt className="text-xs text-slate-500">Simulacros rendidos</dt>
-                  <dd className="text-lg font-bold text-slate-900 mt-0.5 tabular-nums">
-                    {totalAttempts}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-slate-500">Promedio general</dt>
-                  <dd className="text-lg font-bold text-slate-900 mt-0.5 tabular-nums">
-                    {averagePercentage}%
-                  </dd>
-                </div>
-              </dl>
-            )}
+          {error && (
+            <div className="space-y-3">
+              <Alert tone="danger" role="alert">
+                {error}
+              </Alert>
+              <Button type="button" className="sm:w-auto" onClick={() => void loadHistory()}>
+                Reintentar
+              </Button>
+            </div>
+          )}
 
-            {isLoading && (
-              <p className="text-sm text-slate-500 text-center py-6">Cargando tu historial…</p>
-            )}
-
-            {error && (
-              <div className="space-y-3">
-                <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
-                  {error}
-                </p>
-                <Button type="button" onClick={() => void loadHistory()}>
-                  Reintentar
-                </Button>
-              </div>
-            )}
-
-            {!isLoading && !error && attempts.length === 0 && (
-              <div className="text-center py-8 space-y-4">
-                <p className="text-sm text-slate-600">
-                  Todavía no rendiste ningún simulacro con esta cuenta.
-                </p>
-                <div className="max-w-xs mx-auto">
-                  <Button type="button" onClick={() => navigate('/simulation')}>
-                    Rendir mi primer simulacro
-                  </Button>
-                </div>
-              </div>
-            )}
-
-            {!isLoading && !error && attempts.length > 0 && (
-              <div className="overflow-x-auto border border-slate-200 rounded-xl">
-                <table className="w-full text-left border-collapse text-sm">
-                  <thead>
-                    <tr className="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
-                      <th className="py-3 px-4 font-semibold">Fecha</th>
-                      <th className="py-3 px-4 font-semibold">Nota</th>
-                      <th className="py-3 px-4 font-semibold">Porcentaje</th>
-                      <th className="py-3 px-4 font-semibold">Estado</th>
-                      <th className="py-3 px-4 font-semibold text-right">Detalle</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200 bg-white">
-                    {attempts.map((item) => {
-                      const passed = isPassedAttempt(item);
-
-                      return (
-                        <tr key={item.id} className="hover:bg-slate-50 transition-colors duration-200">
-                          <td className="py-3 px-4 text-slate-700 whitespace-nowrap">
-                            {formatDate(item.createdAt)}
-                          </td>
-                          <td className="py-3 px-4 font-semibold text-slate-900 tabular-nums whitespace-nowrap">
-                            {item.score} / {item.totalQuestions}
-                          </td>
-                          <td className="py-3 px-4 text-slate-700 tabular-nums whitespace-nowrap">
-                            {item.percentage}%
-                          </td>
-                          <td className="py-3 px-4 whitespace-nowrap">
-                            <span
-                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
-                                passed
-                                  ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                                  : 'bg-rose-100 text-rose-800 border-rose-200'
-                              }`}
-                            >
-                              {passed ? 'Aprobado' : 'Reprobado'}
-                            </span>
-                          </td>
-                          <td className="py-3 px-4 text-right whitespace-nowrap">
-                            <Link
-                              to={`/history/${item.id}`}
-                              className="text-xs font-semibold text-primary hover:text-primary hover:underline"
-                            >
-                              Ver revisión
-                            </Link>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            {!isLoading && attempts.length > 0 && (
-              <div className="pt-2">
+          {!isLoading && !error && attempts.length === 0 && (
+            <EmptyState
+              icon={ClipboardList}
+              title="Todavía no rendiste ningún simulacro"
+              description="Cuando termines un simulacro con esta cuenta, acá vas a ver tu nota, el porcentaje y el acceso a la revisión."
+              action={
                 <Button type="button" onClick={() => navigate('/simulation')}>
-                  Nuevo simulacro
+                  Rendir mi primer simulacro
                 </Button>
-              </div>
-            )}
-          </div>
-        </section>
+              }
+            />
+          )}
+
+          {!isLoading && !error && attempts.length > 0 && (
+            <>
+              <ul className="space-y-3 md:hidden">
+                {attempts.map((item) => {
+                  const passed = isPassedAttempt(item);
+                  return (
+                    <li key={item.id}>
+                      <Card className="p-4">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-muted-foreground">
+                              {formatDate(item.createdAt)}
+                            </p>
+                            <p className="mt-1 font-display text-2xl font-extrabold tabular-nums text-foreground">
+                              {item.score}
+                              <span className="text-base font-semibold text-muted-foreground">
+                                {' '}/ {item.totalQuestions}
+                              </span>
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                              {item.percentage}% de aciertos
+                            </p>
+                          </div>
+                          <Badge tone={passed ? 'success' : 'danger'}>
+                            {passed ? 'Aprobado' : 'Reprobado'}
+                          </Badge>
+                        </div>
+                        <Link
+                          to={`/history/${item.id}`}
+                          className="mt-4 inline-flex min-h-11 w-full items-center justify-between rounded-2xl bg-muted px-4 text-sm font-bold text-primary transition-colors hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
+                        >
+                          Ver revisión
+                          <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                        </Link>
+                      </Card>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <Card className="hidden overflow-hidden md:block">
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-border bg-muted/60 text-xs font-bold text-muted-foreground">
+                        <th className="px-4 py-3 font-bold">Fecha</th>
+                        <th className="px-4 py-3 font-bold">Nota</th>
+                        <th className="px-4 py-3 font-bold">Porcentaje</th>
+                        <th className="px-4 py-3 font-bold">Estado</th>
+                        <th className="px-4 py-3 text-right font-bold">Detalle</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border bg-card">
+                      {attempts.map((item) => {
+                        const passed = isPassedAttempt(item);
+
+                        return (
+                          <tr key={item.id} className="transition-colors hover:bg-muted/40">
+                            <td className="whitespace-nowrap px-4 py-3.5 text-muted-foreground">
+                              {formatDate(item.createdAt)}
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3.5 font-display font-bold text-foreground tabular-nums">
+                              {item.score} / {item.totalQuestions}
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3.5 text-foreground tabular-nums">
+                              {item.percentage}%
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3.5">
+                              <Badge tone={passed ? 'success' : 'danger'}>
+                                {passed ? 'Aprobado' : 'Reprobado'}
+                              </Badge>
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-3.5 text-right">
+                              <Link
+                                to={`/history/${item.id}`}
+                                className="inline-flex items-center gap-1 rounded-lg font-bold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
+                              >
+                                Ver revisión
+                                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                              </Link>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
+            </>
+          )}
+
+          {!isLoading && attempts.length > 0 && (
+            <div className="pt-1 sm:flex sm:justify-end">
+              <Button
+                type="button"
+                className="sm:w-auto sm:px-5"
+                onClick={() => navigate('/simulation')}
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Nuevo simulacro
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

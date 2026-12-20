@@ -1,10 +1,30 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend_cup</title>
+    <meta
+      name="description"
+      content="Practicá para el examen de admisión del CUP de la FICCT UAGRM con simulacros cronometrados, práctica por materia y seguimiento de tu progreso."
+    />
+    <meta name="theme-color" content="#F3F7FF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B1328" media="(prefers-color-scheme: dark)" />
+    <title>Simulacros CUP · FICCT UAGRM</title>
+    <script>
+      (function () {
+        try {
+          var stored = window.localStorage.getItem('cup-theme');
+          var isDark = stored
+            ? stored === 'dark'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.classList.toggle('dark', isDark);
+          document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+        } catch (error) {
+          /* Si el storage falla, se usa el tema claro por defecto. */
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

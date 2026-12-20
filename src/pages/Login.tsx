@@ -1,15 +1,25 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Alert } from '../components/Alert';
+import { AuthShell } from '../components/AuthShell';
 import { Button } from '../components/Button';
+import { Card } from '../components/Card';
 import { signIn, signUp } from '../lib/auth-client';
+import { cn } from '../lib/cn';
 import { useGuestStore } from '../store/useGuestStore';
 
 type Mode = 'login' | 'register';
 
-// Soft secondary focus ring plus a navy border: the ring alone (#AAC0E1 on white)
-// is below the 3:1 non-text contrast, the primary border keeps focus visible.
+// Borde navy en foco + ring suave: el ring solo (#AAC0E1 sobre blanco) queda
+// por debajo del 3:1 de contraste no textual.
 const INPUT_CLASSES =
-  'mt-1 w-full rounded-lg border border-secondary bg-card px-3 py-2.5 text-slate-900 outline-none transition-colors duration-200 focus:border-primary focus:ring-4 focus:ring-secondary/50';
+  'mt-1.5 block min-h-12 w-full rounded-2xl border-2 border-border bg-background px-4 py-3 text-base text-foreground placeholder:text-muted-foreground/70 outline-none transition-colors duration-150 focus:border-signal focus:ring-4 focus:ring-signal/20';
+
+const HIGHLIGHTS = [
+  'Simulacros cronometrados como el examen oficial',
+  'Tus puntos débiles por materia y tema',
+  'Tutor IA para repasar cada pregunta',
+] as const;
 
 function formatAuthError(
   err: { message?: string | null; status?: number; statusText?: string },
@@ -22,6 +32,29 @@ function formatAuthError(
     return `${fallback} (HTTP ${err.status}${err.statusText ? `: ${err.statusText}` : ''})`;
   }
   return fallback;
+}
+
+function GoogleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.52 12.27c0-.85-.08-1.67-.22-2.45H12v4.63h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.57-5.17 3.57-8.81z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.96-1.07 7.95-2.92l-3.88-3a7.2 7.2 0 0 1-10.72-3.79H1.35v3.1A12 12 0 0 0 12 24z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.35 14.29a7.2 7.2 0 0 1 0-4.58v-3.1H1.35a12 12 0 0 0 0 10.78l4-3.1z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.44-3.44A11.97 11.97 0 0 0 1.35 6.61l4 3.1A7.15 7.15 0 0 1 12 4.77z"
+      />
+    </svg>
+  );
 }
 
 /**
@@ -89,126 +122,123 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col md:flex-row">
-      <aside className="bg-primary text-primary-foreground px-6 py-8 md:w-1/2 md:flex md:flex-col md:justify-center md:px-12 lg:px-20">
-        <p className="text-xs font-semibold uppercase tracking-widest text-secondary">
-          FICCT · UAGRM
+    <AuthShell
+      title="Simulacro CUP"
+      subtitle="Prepará tu examen de admisión con preguntas reales y seguí tu progreso."
+      highlights={HIGHLIGHTS}
+    >
+      <Card className="p-6 sm:p-8">
+        <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
+          {mode === 'login' ? 'Entrar' : 'Crear cuenta'}
+        </h1>
+        <p className="mt-1.5 text-sm text-muted-foreground">
+          {mode === 'login'
+            ? 'Ingresá con tu cuenta para guardar tu progreso.'
+            : 'Creá tu cuenta en menos de un minuto.'}
         </p>
-        <h1 className="mt-2 text-3xl md:text-4xl font-bold leading-tight">Simulacro CUP</h1>
-        <p className="mt-3 text-primary-foreground/80 md:text-lg max-w-md">
-          Prepará tu examen de admisión con preguntas reales y seguí tu progreso.
-        </p>
-        <ul className="mt-8 hidden md:block space-y-3 text-primary-foreground/90">
-          <li className="flex items-center gap-3">
-            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-secondary" />
-            Simulacros cronometrados como el examen oficial
-          </li>
-          <li className="flex items-center gap-3">
-            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-secondary" />
-            Tus puntos débiles por materia y tema
-          </li>
-          <li className="flex items-center gap-3">
-            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-secondary" />
-            Tutor IA para repasar cada pregunta
-          </li>
-        </ul>
-      </aside>
 
-      <main className="flex-1 flex items-center justify-center p-4 py-8 md:p-8">
-        <div className="w-full max-w-md bg-card rounded-2xl shadow-xl border border-secondary/60 p-6 md:p-8">
-          <h2 className="text-2xl font-bold text-primary">
-            {mode === 'login' ? 'Entrar' : 'Crear cuenta'}
-          </h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            {mode === 'login'
-              ? 'Ingresá con tu cuenta para guardar tu progreso.'
-              : 'Creá tu cuenta en menos de un minuto.'}
-          </p>
-
-          <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
-            {mode === 'register' && (
-              <label className="block">
-                <span className="text-sm font-medium text-slate-700">Nombre</span>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  required
-                  autoComplete="name"
-                  className={INPUT_CLASSES}
-                />
-              </label>
-            )}
-
-            <label className="block">
-              <span className="text-sm font-medium text-slate-700">Email</span>
-              <input
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                required
-                autoComplete="email"
-                className={INPUT_CLASSES}
-              />
-            </label>
-
-            <label className="block">
-              <span className="text-sm font-medium text-slate-700">Contraseña</span>
-              <input
-                type="password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                required
-                minLength={8}
-                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                className={INPUT_CLASSES}
-              />
-              {mode === 'register' && (
-                <span className="text-xs text-muted-foreground mt-1 block">
-                  Mínimo 8 caracteres.
-                </span>
-              )}
-            </label>
-
-            {error && (
-              <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
-                {error}
-              </p>
-            )}
-
-            <Button type="submit" disabled={isSubmitting} className="text-base">
-              {isSubmitting
-                ? 'Enviando…'
-                : mode === 'login'
-                  ? 'Entrar'
-                  : 'Crear cuenta'}
+        {googleEnabled && (
+          <div className="mt-6">
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              onClick={() => void handleGoogle()}
+            >
+              <GoogleIcon />
+              Continuar con Google
             </Button>
+            <div className="my-5 flex items-center gap-3" role="separator" aria-label="o">
+              <span className="h-px flex-1 bg-border" />
+              <span className="text-xs font-bold text-muted-foreground">o</span>
+              <span className="h-px flex-1 bg-border" />
+            </div>
+          </div>
+        )}
 
-            {googleEnabled && (
-              <Button type="button" variant="outline" onClick={() => void handleGoogle()}>
-                Continuar con Google
-              </Button>
+        <form className={cn('space-y-4', googleEnabled ? '' : 'mt-6')} onSubmit={handleSubmit}>
+          {mode === 'register' && (
+            <label className="block">
+              <span className="text-sm font-semibold text-foreground">Nombre</span>
+              <input
+                type="text"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                required
+                autoComplete="name"
+                placeholder="Tu nombre"
+                className={INPUT_CLASSES}
+              />
+            </label>
+          )}
+
+          <label className="block">
+            <span className="text-sm font-semibold text-foreground">Email</span>
+            <input
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+              autoComplete="email"
+              placeholder="vos@ejemplo.com"
+              className={INPUT_CLASSES}
+            />
+          </label>
+
+          <label className="block">
+            <span className="text-sm font-semibold text-foreground">Contraseña</span>
+            <input
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+              minLength={8}
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              placeholder="Mínimo 8 caracteres"
+              className={INPUT_CLASSES}
+            />
+            {mode === 'register' && (
+              <span className="mt-1.5 block text-xs text-muted-foreground">
+                Mínimo 8 caracteres.
+              </span>
             )}
+          </label>
 
-            <p className="text-sm text-center text-slate-600">
-              {mode === 'login' ? '¿No tenés cuenta?' : '¿Ya tenés cuenta?'}{' '}
-              <button
-                type="button"
-                onClick={switchMode}
-                className="text-primary font-semibold hover:underline"
-              >
-                {mode === 'login' ? 'Registrate' : 'Entrá'}
-              </button>
-            </p>
+          {error && (
+            <Alert tone="danger" role="alert">
+              {error}
+            </Alert>
+          )}
 
-            <p className="text-xs text-center text-muted-foreground">
-              <Link to="/" className="hover:text-primary hover:underline transition-colors duration-200">
-                Volver al inicio
-              </Link>
-            </p>
-          </form>
-        </div>
-      </main>
-    </div>
+          <Button type="submit" size="lg" disabled={isSubmitting}>
+            {isSubmitting
+              ? 'Enviando…'
+              : mode === 'login'
+                ? 'Entrar'
+                : 'Crear cuenta'}
+          </Button>
+
+          <p className="text-center text-sm text-muted-foreground">
+            {mode === 'login' ? '¿No tenés cuenta?' : '¿Ya tenés cuenta?'}{' '}
+            <button
+              type="button"
+              onClick={switchMode}
+              className="rounded-md font-bold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {mode === 'login' ? 'Registrate' : 'Entrá'}
+            </button>
+          </p>
+        </form>
+
+        <p className="mt-5 text-center text-xs text-muted-foreground">
+          <Link
+            to="/"
+            className="font-semibold text-muted-foreground underline-offset-2 transition-colors hover:text-primary hover:underline"
+          >
+            Volver al inicio
+          </Link>
+        </p>
+      </Card>
+    </AuthShell>
   );
 }

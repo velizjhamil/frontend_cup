@@ -1,9 +1,14 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import '@fontsource-variable/bricolage-grotesque'
+import '@fontsource-variable/figtree'
 import './index.css'
 import 'katex/dist/katex.min.css'
 import App from './App.tsx'
 import { hydrateSimulation, startSimulationPersistence } from './lib/simulationPersistence'
+import { initTheme } from './lib/theme'
+
+initTheme()
 
 // 1) Restaurar el simulacro guardado y 2) recién ahí escuchar cambios.
 // En ese orden: si se suscribe antes, el estado inicial ('idle') podría

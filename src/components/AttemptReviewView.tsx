@@ -1,10 +1,19 @@
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Check, Minus, RotateCcw, X } from 'lucide-react';
 import { fetchQuestions } from '../api/client';
 import { AiTutorChat } from './AiTutorChat';
+import { Alert } from './Alert';
+import { Badge, type BadgeTone } from './Badge';
 import { Button } from './Button';
+import { Card } from './Card';
 import { MarkdownRenderer } from './MarkdownRenderer';
+import { ProgressRing } from './ProgressRing';
+import { SubjectChip, SubjectIcon } from './SubjectChip';
+import { subjectTheme } from '../lib/subjectTheme';
 import { db } from '../lib/db';
+import { buttonStyles } from '../lib/buttonStyles';
+import { cn } from '../lib/cn';
 import type { ExamQuestion } from '../lib/examGenerator';
 import { useSimulationStore } from '../store/useSimulationStore';
 import type { AttemptResultData, QuestionCorrectionItem } from '../types/attempt';
@@ -40,6 +49,22 @@ function findOptionText(question: ExamQuestion, key: string | null): string | nu
   return match?.text ?? null;
 }
 
+type AnswerTone = 'neutral' | 'correct' | 'wrong' | 'empty';
+
+const ANSWER_TONE_CLASSES: Record<AnswerTone, string> = {
+  correct: 'border-success/30 bg-success-soft text-success-strong',
+  wrong: 'border-danger/30 bg-danger-soft text-danger-strong',
+  empty: 'border-warning/40 bg-warning-soft text-warning-strong',
+  neutral: 'border-border bg-muted text-foreground',
+};
+
+const ANSWER_TONE_ICONS: Record<AnswerTone, typeof Check> = {
+  correct: Check,
+  wrong: X,
+  empty: Minus,
+  neutral: Minus,
+};
+
 function AnswerRow({
   label,
   optionKey,
@@ -49,25 +74,19 @@ function AnswerRow({
   label: string;
   optionKey: string | null;
   optionText: string | null;
-  tone: 'neutral' | 'correct' | 'wrong' | 'empty';
+  tone: AnswerTone;
 }) {
-  const toneClass =
-    tone === 'correct'
-      ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-      : tone === 'wrong'
-        ? 'bg-rose-50 border-rose-200 text-rose-900'
-        : tone === 'empty'
-          ? 'bg-amber-50 border-amber-200 text-amber-900'
-          : 'bg-slate-50 border-slate-200 text-slate-800';
+  const ToneIcon = ANSWER_TONE_ICONS[tone];
 
   return (
-    <div className={`rounded-xl border px-3 py-2 text-sm ${toneClass}`}>
-      <span className="text-xs font-semibold uppercase tracking-wide opacity-75 block mb-0.5">
+    <div className={cn('rounded-2xl border px-3.5 py-3 text-sm', ANSWER_TONE_CLASSES[tone])}>
+      <span className="mb-1 flex items-center gap-1.5 text-xs font-bold opacity-80">
+        <ToneIcon className="h-3.5 w-3.5" aria-hidden="true" />
         {label}
       </span>
       {optionKey ? (
         <div className="flex items-start gap-2">
-          <strong className="shrink-0">{optionKey})</strong>
+          <strong className="shrink-0 font-display">{optionKey})</strong>
           {optionText ? (
             <MarkdownRenderer content={optionText} variant="inline" />
           ) : (
@@ -75,7 +94,7 @@ function AnswerRow({
           )}
         </div>
       ) : (
-        <span className="italic">Sin responder</span>
+        <span className="italic opacity-90">Sin responder</span>
       )}
     </div>
   );
@@ -93,36 +112,33 @@ function ReviewCard({
   const userOptionText = findOptionText(question, item.selectedKey);
   const correctOptionText = findOptionText(question, item.correctKey);
 
-  const badge = item.isCorrect
-    ? { text: 'Correcta', className: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
+  const badge: { text: string; tone: BadgeTone; icon: typeof Check } = item.isCorrect
+    ? { text: 'Correcta', tone: 'success', icon: Check }
     : item.selectedKey === null
-      ? { text: 'Sin responder', className: 'bg-amber-100 text-amber-800 border-amber-200' }
-      : { text: 'Incorrecta', className: 'bg-rose-100 text-rose-800 border-rose-200' };
+      ? { text: 'Sin responder', tone: 'warning', icon: Minus }
+      : { text: 'Incorrecta', tone: 'danger', icon: X };
+  const BadgeIcon = badge.icon;
 
   return (
-    <article className="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+    <Card className="space-y-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs text-slate-500">
-          <span className="font-semibold text-slate-700">Pregunta {index + 1}</span>
-          <span>·</span>
-          <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
-            {item.subjectName}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-display text-sm font-bold text-foreground">
+            Pregunta {index + 1}
           </span>
-          {question.topic && (
-            <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-              {question.topic}
-            </span>
-          )}
+          <SubjectChip subjectCode={item.subjectCode} subjectName={item.subjectName} />
+          {question.topic && <Badge tone="neutral">{question.topic}</Badge>}
         </div>
 
-        <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${badge.className}`}>
+        <Badge tone={badge.tone}>
+          <BadgeIcon className="h-3.5 w-3.5" aria-hidden="true" />
           {badge.text}
-        </span>
+        </Badge>
       </div>
 
-      <MarkdownRenderer content={question.statementMd} className="text-slate-900" />
+      <MarkdownRenderer content={question.statementMd} className="text-foreground" />
 
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid gap-2.5 sm:grid-cols-2">
         <AnswerRow
           label="Tu respuesta"
           optionKey={item.selectedKey}
@@ -138,19 +154,17 @@ function ReviewCard({
       </div>
 
       {(item.explanationMd || item.procedureMd) && (
-        <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 text-sm text-slate-800">
+        <div className="space-y-4 rounded-2xl border border-border bg-muted/50 p-4 text-sm text-foreground">
           {item.explanationMd && (
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">
-                Explicación
-              </p>
+              <p className="mb-1 text-xs font-bold text-muted-foreground">Explicación</p>
               <MarkdownRenderer content={item.explanationMd} />
             </div>
           )}
 
           {item.procedureMd && (
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">
+              <p className="mb-1 text-xs font-bold text-muted-foreground">
                 Procedimiento paso a paso
               </p>
               <MarkdownRenderer content={item.procedureMd} />
@@ -164,7 +178,7 @@ function ReviewCard({
         selectedKey={item.selectedKey}
         isCorrect={item.isCorrect}
       />
-    </article>
+    </Card>
   );
 }
 
@@ -245,58 +259,118 @@ export function AttemptReviewView({
   };
 
   return (
-    <div className="min-h-screen bg-background pb-12">
-      <div className="max-w-2xl mx-auto px-4 pt-6 space-y-6">
-        <section className="bg-white rounded-2xl shadow-xl overflow-hidden">
-          <div className={`p-6 text-center text-white ${isApproved ? 'bg-emerald-600' : 'bg-rose-600'}`}>
-            <p className="text-xs font-semibold uppercase tracking-wider opacity-90">
-              {headerSubtitle}
-            </p>
-            <h1 className="text-2xl font-bold mt-1">
-              {isApproved ? '¡Aprobaste!' : 'Seguí practicando'}
-            </h1>
-            <p className="text-4xl font-extrabold mt-3 tabular-nums">
-              {evaluation.score}{' '}
-              <span className="text-xl font-semibold opacity-85">/ {evaluation.totalQuestions}</span>
-            </p>
-            <p className="text-sm mt-1 opacity-90">{evaluation.percentage}% de aciertos</p>
+    <div className="min-h-full bg-background pb-12">
+      <div className="mx-auto max-w-2xl space-y-6 px-4 pt-6 sm:px-6">
+        <Card className="overflow-hidden">
+          <div className="study-hero relative overflow-hidden px-5 py-7 sm:px-8">
+            <div
+              aria-hidden="true"
+              className="study-dots pointer-events-none absolute inset-0 opacity-50"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full bg-white/5"
+            />
+
+            <div className="relative">
+              <p className="text-center text-xs font-semibold text-brand-100 sm:text-left">
+                {headerSubtitle}
+              </p>
+
+              <div className="mt-5 flex flex-col items-center gap-5 sm:flex-row sm:justify-center sm:gap-8">
+                <ProgressRing
+                  value={evaluation.percentage}
+                  size={148}
+                  strokeWidth={12}
+                  trackClassName="stroke-white/15"
+                  indicatorClassName={isApproved ? 'stroke-emerald-300' : 'stroke-amber-300'}
+                  ariaLabel={evaluation.percentage + '% de aciertos'}
+                >
+                  <span className="font-display text-4xl font-extrabold tabular-nums text-white">
+                    {evaluation.percentage}
+                    <span className="text-lg">%</span>
+                  </span>
+                  <span className="text-[11px] font-semibold text-brand-100">aciertos</span>
+                </ProgressRing>
+
+                <div className="text-center sm:text-left">
+                  <span
+                    className={cn(
+                      'inline-flex rounded-full px-3 py-1 text-xs font-extrabold',
+                      isApproved
+                        ? 'bg-emerald-300 text-emerald-950'
+                        : 'bg-amber-300 text-amber-950',
+                    )}
+                  >
+                    {isApproved ? 'Aprobado' : 'A seguir'}
+                  </span>
+                  <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-white">
+                    {isApproved ? '¡Aprobaste!' : 'Seguí practicando'}
+                  </h1>
+                  <p className="mt-2 text-sm text-brand-100">
+                    Nota{' '}
+                    <strong className="font-display text-2xl font-extrabold tabular-nums text-white">
+                      {evaluation.score} / {evaluation.totalQuestions}
+                    </strong>
+                  </p>
+                  <p className="text-sm text-brand-100/90">
+                    {evaluation.percentage}% de aciertos
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="p-6 space-y-5">
-            <dl className="grid grid-cols-3 gap-2 text-center bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm">
-              <div>
-                <dt className="text-xs text-slate-500">Respondidas</dt>
-                <dd className="font-bold text-slate-900 mt-0.5">{evaluation.answeredCount}</dd>
+          <div className="space-y-5 p-5 sm:p-6">
+            <dl className="grid grid-cols-3 gap-2.5 text-center">
+              <div className="rounded-2xl border border-border bg-muted/50 p-3">
+                <dt className="text-xs font-semibold text-muted-foreground">Respondidas</dt>
+                <dd className="mt-0.5 font-display text-lg font-extrabold text-foreground">
+                  {evaluation.answeredCount}
+                </dd>
               </div>
-              <div>
-                <dt className="text-xs text-slate-500">Sin responder</dt>
-                <dd className="font-bold text-slate-900 mt-0.5">{evaluation.unansweredCount}</dd>
+              <div className="rounded-2xl border border-border bg-muted/50 p-3">
+                <dt className="text-xs font-semibold text-muted-foreground">Sin responder</dt>
+                <dd className="mt-0.5 font-display text-lg font-extrabold text-foreground">
+                  {evaluation.unansweredCount}
+                </dd>
               </div>
-              <div>
-                <dt className="text-xs text-slate-500">Tiempo</dt>
-                <dd className="font-bold text-slate-900 mt-0.5 font-mono">{durationLabel}</dd>
+              <div className="rounded-2xl border border-border bg-muted/50 p-3">
+                <dt className="text-xs font-semibold text-muted-foreground">Tiempo</dt>
+                <dd className="mt-0.5 font-display text-lg font-extrabold text-foreground tabular-nums">
+                  {durationLabel}
+                </dd>
               </div>
             </dl>
 
             <div className="space-y-3">
-              <h2 className="text-sm font-bold text-slate-900">Desglose por materia</h2>
-              <div className="space-y-2.5">
+              <h2 className="font-display text-base font-bold text-foreground">
+                Desglose por materia
+              </h2>
+              <div className="space-y-3">
                 {evaluation.bySubject.map((subject) => {
-                  const passedSubject = subject.percentage >= 50;
+                  const theme = subjectTheme(subject.subjectCode, subject.subjectName);
 
                   return (
-                    <div key={subject.subjectId} className="space-y-1">
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="font-medium text-slate-800">{subject.subjectName}</span>
-                        <span className="text-slate-600 tabular-nums">
-                          <strong>{subject.correct}</strong>/{subject.total} ({subject.percentage}%)
+                    <div key={subject.subjectId} className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 text-sm">
+                        <span className="flex min-w-0 items-center gap-2 font-semibold text-foreground">
+                          <SubjectIcon
+                            subjectCode={subject.subjectCode}
+                            subjectName={subject.subjectName}
+                            className="h-7 w-7"
+                            iconClassName="h-4 w-4"
+                          />
+                          <span className="truncate">{subject.subjectName}</span>
+                        </span>
+                        <span className="shrink-0 text-muted-foreground tabular-nums">
+                          <strong className="font-bold text-foreground">{subject.correct}</strong>
+                          /{subject.total} ({subject.percentage}%)
                         </span>
                       </div>
-                      <div className="h-2 rounded-full bg-slate-200 overflow-hidden">
+                      <div className="h-2.5 overflow-hidden rounded-full bg-muted">
                         <div
-                          className={`h-full rounded-full transition-all ${
-                            passedSubject ? 'bg-emerald-500' : 'bg-rose-500'
-                          }`}
+                          className={cn('h-full rounded-full transition-all', theme.base)}
                           style={{ width: `${Math.min(subject.percentage, 100)}%` }}
                         />
                       </div>
@@ -308,25 +382,26 @@ export function AttemptReviewView({
 
             {failedQuestionIds.length > 0 && (
               <div className="space-y-2 pt-1">
-                <button
+                <Button
                   type="button"
+                  variant="warning"
                   onClick={() => void handleRetryErrors()}
                   disabled={isStartingRetry}
-                  className="w-full bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-white font-semibold py-3 px-4 rounded-xl shadow-sm transition-colors duration-200 cursor-pointer"
                 >
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   {isStartingRetry
                     ? 'Preparando repaso...'
                     : `Repasar mis errores (${failedQuestionIds.length} ${failedQuestionIds.length === 1 ? 'pregunta' : 'preguntas'})`}
-                </button>
+                </Button>
                 {retryError && (
-                  <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 text-center">
+                  <Alert tone="danger" role="alert" className="text-center">
                     {retryError}
-                  </p>
+                  </Alert>
                 )}
               </div>
             )}
 
-            <div className="grid gap-2 sm:grid-cols-2 pt-1">
+            <div className="grid gap-2 pt-1 sm:grid-cols-2">
               <Button type="button" onClick={() => navigate('/simulation')}>
                 Nuevo simulacro
               </Button>
@@ -334,17 +409,17 @@ export function AttemptReviewView({
                 <button
                   type="button"
                   onClick={() => navigate('/dashboard')}
-                  className="w-full bg-white border border-slate-300 text-slate-700 font-semibold py-3 px-4 rounded-xl transition-colors duration-200 hover:bg-slate-50"
+                  className={buttonStyles({ variant: 'outline' })}
                 >
                   Volver al dashboard
                 </button>
               )}
             </div>
           </div>
-        </section>
+        </Card>
 
         <section className="space-y-4">
-          <h2 className="text-base font-bold text-slate-900 px-1">
+          <h2 className="px-1 font-display text-lg font-bold text-foreground">
             Revisión de respuestas ({evaluation.results.length})
           </h2>
 

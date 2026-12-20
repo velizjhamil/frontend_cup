@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { AiTutorChat } from '../components/AiTutorChat';
+import { Card } from '../components/Card';
+import { SubjectIcon } from '../components/SubjectChip';
+import { subjectTheme } from '../lib/subjectTheme';
+import { cn } from '../lib/cn';
 
 const SUBJECTS = [
   { code: 'ingles', name: 'Inglés' },
@@ -20,42 +25,63 @@ export default function Tutor() {
   const [selected, setSelected] = useState<Subject | null>(null);
 
   return (
-    <div className="min-h-full bg-background flex flex-col items-center p-4 py-8">
-      <div className="max-w-lg w-full space-y-5">
-        <div className="bg-white rounded-2xl shadow-xl p-6 space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <h1 className="text-xl font-bold text-slate-900">Tutor IA por materia</h1>
-            <Link to="/dashboard" className="text-sm font-medium text-primary hover:underline">
-              Volver
-            </Link>
+    <div className="min-h-full bg-background px-4 py-6 sm:px-6 sm:py-8">
+      <div className="mx-auto w-full max-w-2xl space-y-5">
+        <header className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              Tutor IA por materia
+            </h1>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+              Elegí una materia y hacele consultas conceptuales al tutor IA, sin necesidad de estar
+              viendo una pregunta puntual.
+            </p>
           </div>
-          <p className="text-sm text-slate-600">
-            Elegí una materia y hacele consultas conceptuales al tutor IA, sin necesidad de estar
-            viendo una pregunta puntual.
-          </p>
+          <Link
+            to="/dashboard"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl px-3 text-sm font-bold text-primary transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Volver
+          </Link>
+        </header>
+
+        <Card className="space-y-4 p-5 sm:p-6">
+          <h2 className="font-display text-lg font-bold text-foreground">Elegí una materia</h2>
 
           <div className="grid grid-cols-2 gap-2.5">
-            {SUBJECTS.map((subject) => (
-              <button
-                key={subject.code}
-                type="button"
-                onClick={() => setSelected(subject)}
-                className={`rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-colors duration-200 cursor-pointer ${
-                  selected?.code === subject.code
-                    ? 'border-primary bg-muted text-primary'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                }`}
-              >
-                {subject.name}
-              </button>
-            ))}
+            {SUBJECTS.map((subject) => {
+              const isSelected = selected?.code === subject.code;
+              const theme = subjectTheme(subject.code, subject.name);
+              return (
+                <button
+                  key={subject.code}
+                  type="button"
+                  onClick={() => setSelected(subject)}
+                  aria-pressed={isSelected}
+                  className={cn(
+                    'flex min-h-14 items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left text-sm font-bold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40',
+                    isSelected
+                      ? cn('bg-card shadow-sm', theme.border, theme.strong)
+                      : 'border-border bg-background text-foreground hover:bg-muted',
+                  )}
+                >
+                  <SubjectIcon
+                    subjectCode={subject.code}
+                    subjectName={subject.name}
+                    className="h-9 w-9"
+                  />
+                  <span className="min-w-0 truncate">{subject.name}</span>
+                </button>
+              );
+            })}
           </div>
-        </div>
+        </Card>
 
         {selected && (
-          <div className="bg-white rounded-2xl shadow-xl p-6">
+          <Card className="p-4 sm:p-6">
             <AiTutorChat key={selected.code} mode="subject" subjectName={selected.name} />
-          </div>
+          </Card>
         )}
       </div>
     </div>
